@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard - Code to Career</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="min-h-screen bg-background">
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-content">
+        <a href="../index.html" class="flex items-center gap-2" style="text-decoration: none;">
+          <div class="p-2 rounded-lg bg-gradient-primary">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: hsl(var(--primary-foreground));">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+            </svg>
+          </div>
+          <span class="font-display font-bold text-xl text-foreground">Code to Career</span>
+        </a>
+        <div class="navbar-links">
+          <a href="student-home.html" class="navbar-link">Home</a>
+          <a href="quiz.html" class="navbar-link">Interest Quiz</a>
+          <a href="roadmaps.html" class="navbar-link">Roadmaps</a>
+          <a href="interview.html" class="navbar-link">Interview Simulation</a>
+          <a href="profile.html" class="navbar-link">Career Profile</a>
+          <a href="cv-portfolio.html" class="navbar-link">CV & Portfolio</a>
+        </div>
+        <div class="navbar-user" style="display: none; align-items: center; gap: 0.75rem;">
+          <div class="dropdown">
+            <button class="btn btn-ghost dropdown-btn">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+              </svg>
+              <span class="user-name">Account</span>
+            </button>
+            <div class="dropdown-menu">
+              <a href="profile.html" class="dropdown-item">My Profile</a>
+              <div style="height: 1px; background: hsl(var(--border)); margin: 0.5rem 0;"></div>
+              <a href="#" class="dropdown-item" id="signOutBtn" style="color: hsl(var(--destructive));">Sign Out</a>
+
+            </div>
+          </div>
+        </div>
+        <button class="mobile-menu-btn">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="pt-24 pb-12 relative overflow-hidden">
+    <div class="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-[120px]"></div>
+    <div class="absolute bottom-0 left-0 w-96 h-96 bg-accent/10 rounded-full blur-[120px]"></div>
+    
+    <div class="container px-4 relative z-10">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-glass border border-border/50 mb-6">
+          <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span class="text-sm text-muted-foreground">Student Dashboard</span>
+        </div>
+        
+        <h1 class="text-4xl md:text-5xl font-display font-bold mb-4">
+          Welcome back, <span class="text-gradient" id="userName">Student</span>
+        </h1>
+        
+        <p class="text-xl text-muted-foreground mb-8">
+          Continue your journey to landing your dream tech career. Where would you like to start today?
+        </p>
+
+        <div class="flex gap-4">
+          <a href="quiz.html" class="btn btn-hero">
+            Start Quiz
+            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+            </svg>
+          </a>
+          <a href="roadmaps.html" class="btn btn-outline">View Roadmaps</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-8">
+    <div class="container px-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card card-glass">
+          <div class="p-6 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: hsl(var(--primary-foreground));">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm text-muted-foreground">Learning Progress</p>
+              <p class="text-2xl font-display font-bold">45%</p>
+              <p class="text-xs text-primary">Keep going!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-glass">
+          <div class="p-6 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: hsl(var(--primary-foreground));">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm text-muted-foreground">Interview Score</p>
+              <p class="text-2xl font-display font-bold">82/100</p>
+              <p class="text-xs text-primary">Great job!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-glass">
+          <div class="p-6 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: hsl(var(--primary-foreground));">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm text-muted-foreground">Job Matches</p>
+              <p class="text-2xl font-display font-bold">12</p>
+              <p class="text-xs text-primary">New opportunities</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12">
+    <div class="container px-4">
+      <h2 class="text-2xl font-display font-bold mb-8">Explore Features</h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <a href="quiz.html" class="card card-interactive">
+          <div class="p-6">
+            <div class="flex items-start justify-between">
+              <div class="w-14 h-14 rounded-xl bg-gradient-to-br" style="background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%); display: flex; align-items: center; justify-content: center;">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: hsl(var(--foreground));">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                </svg>
+              </div>
+              <svg class="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+              </svg>
+            </div>
+            <h3 class="text-xl font-display font-semibold mt-4 mb-2">Interest Quiz</h3>
+            <p class="text-muted-foreground mb-4">Discover your perfect tech career through personalized questions</p>
+            <span class="text-xs text-primary bg-primary/10 px-3 py-1 rounded-full">15 min • 25 questions</span>
+          </div>
+        </a>
+
+        <a href="roadmaps.html" class="card card-interactive">
+          <div class="p-6">
+            <div class="flex items-start justify-between">
+              <div class="w-14 h-14 rounded-xl bg-gradient-to-br" style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%); display: flex; align-items: center; justify-content: center;">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: hsl(var(--foreground));">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                </svg>
+              </div>
+              <svg class="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+              </svg>
+            </div>
+            <h3 class="text-xl font-display font-semibold mt-4 mb-2">Career Roadmaps</h3>
+            <p class="text-muted-foreground mb-4">Follow structured learning paths for your chosen career</p>
+            <span class="text-xs text-primary bg-primary/10 px-3 py-1 rounded-full">8+ career paths</span>
+          </div>
+        </a>
+
+        <a href="interview.html" class="card card-interactive">
+          <div class="p-6">
+            <div class="flex items-start justify-between">
+              <div class="w-14 h-14 rounded-xl bg-gradient-to-br" style="background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%); display: flex; align-items: center; justify-content: center;">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: hsl(var(--foreground));">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                </svg>
+              </div>
+              <svg class="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+              </svg>
+            </div>
+            <h3 class="text-xl font-display font-semibold mt-4 mb-2">Interview Simulation</h3>
+            <p class="text-muted-foreground mb-4">Practice with AI-powered mock interviews</p>
+            <span class="text-xs text-primary bg-primary/10 px-3 py-1 rounded-full">Technical & Soft skills</span>
+          </div>
+        </a>
+
+        <a href="cv-portfolio.html" class="card card-interactive">
+          <div class="p-6">
+            <div class="flex items-start justify-between">
+              <div class="w-14 h-14 rounded-xl bg-gradient-to-br" style="background: linear-gradient(135deg, #10b981 0%, #14b8a6 100%); display: flex; align-items: center; justify-content: center;">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: hsl(var(--foreground));">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+              </div>
+              <svg class="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+              </svg>
+            </div>
+            <h3 class="text-xl font-display font-semibold mt-4 mb-2">CV & Portfolio</h3>
+            <p class="text-muted-foreground mb-4">Build your professional CV and showcase your projects</p>
+            <span class="text-xs text-primary bg-primary/10 px-3 py-1 rounded-full">CV + Projects</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t border-border bg-card" style="opacity: 0.5;">
+    <div class="container px-4 py-12">
+      <div class="text-center text-muted-foreground text-sm">
+        <p>© 2024 Code to Career. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/script.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!auth.user || !auth.token) {
+        window.location.href = '../signup.html';
+        return;
+    }
+
+    const nameEl = document.getElementById('userName');
+    if (nameEl) {
+       
+        const name = auth.user.fullName 
+            || auth.user.full_name 
+            || auth.user.companyName
+            || 'Student';
+        nameEl.textContent = name;
+    }
+
+
+    const navbarUser = document.querySelector('.navbar-user');
+    if (navbarUser) {
+        navbarUser.style.display = 'flex';
+    }
+});
+  </script>
+</body>
+</html>

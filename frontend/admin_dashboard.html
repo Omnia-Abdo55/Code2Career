@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Code2Career – Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F1F5F9;--card:#fff;--border:rgba(15,23,42,.08);
+  --fg:#0F172A;--muted:#64748B;--muted-bg:#F8FAFC;
+  --primary:#4F46E5;--accent:#8B5CF6;--cyan:#06B6D4;
+  --green:#10B981;--amber:#F59E0B;--red:#EF4444;
+  --sidebar:#0F172A;--sb-border:rgba(255,255,255,.06);
+  --radius:12px;--font:'Plus Jakarta Sans',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--fg);min-height:100vh;overflow-x:hidden}
+button{cursor:pointer;border:none;background:none;font-family:inherit;outline:none}
+input,select{font-family:inherit;outline:none}
+a{text-decoration:none;color:inherit}
+
+/* ── Login ── */
+#login-screen{display:flex;min-height:100vh;background:var(--sidebar);align-items:center;justify-content:center}
+.login-box{background:#1E293B;border:1px solid var(--sb-border);border-radius:20px;padding:40px;width:380px}
+.login-logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.login-box h2{color:#F1F5F9;font-size:22px;font-weight:700;text-align:center;margin-bottom:6px}
+.login-box p{color:var(--muted);font-size:13px;text-align:center;margin-bottom:28px}
+.login-field{margin-bottom:16px}
+.login-field label{display:block;color:#94A3B8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.login-field input{width:100%;padding:12px 14px;background:#0F172A;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#F1F5F9;font-size:14px;transition:border .2s}
+.login-field input:focus{border-color:var(--primary)}
+.login-btn{width:100%;padding:14px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;font-size:15px;font-weight:700;margin-top:8px;transition:opacity .2s}
+.login-btn:hover{opacity:.9}
+.login-btn:disabled{opacity:.6;cursor:not-allowed}
+.login-err{display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:10px;padding:12px;color:var(--red);font-size:13px;margin-bottom:16px}
+
+/* ── App Layout ── */
+#app{display:flex;min-height:100vh;display:none}
+
+/* ── Sidebar ── */
+#sidebar{width:240px;background:var(--sidebar);display:flex;flex-direction:column;height:100vh;position:sticky;top:0;flex-shrink:0;border-right:1px solid var(--sb-border);transition:width .3s;z-index:40}
+#sidebar.collapsed{width:64px}
+.sb-head{display:flex;align-items:center;gap:12px;padding:18px 14px;border-bottom:1px solid var(--sb-border)}
+.sb-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-title{overflow:hidden;white-space:nowrap;transition:opacity .2s;flex:1}
+.sb-title strong{display:block;color:#F1F5F9;font-size:13px;font-weight:700}
+.sb-title span{font-size:10px;color:var(--muted)}
+.sb-toggle{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+.sb-toggle:hover{background:rgba(255,255,255,.07)}
+.collapsed .sb-title{opacity:0;width:0;pointer-events:none}
+#sb-nav{flex:1;overflow-y:auto;padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+.nav-item{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:#94A3B8;font-size:13px;font-weight:500;transition:all .15s;white-space:nowrap;overflow:hidden;text-align:left;position:relative}
+.nav-item:hover{background:rgba(255,255,255,.05);color:#CBD5E1}
+.nav-item.active{background:linear-gradient(135deg,rgba(79,70,229,.85),rgba(139,92,246,.65));color:#fff;font-weight:700}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;border-radius:0 3px 3px 0;background:#A78BFA}
+.nav-lbl{overflow:hidden;transition:opacity .2s,width .2s}
+.collapsed .nav-lbl{opacity:0;width:0}
+.nav-sep{height:1px;background:var(--sb-border);margin:6px 8px}
+.sb-foot{padding:8px;border-top:1px solid var(--sb-border)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);overflow:hidden}
+.sb-av{width:30px;height:30px;border-radius:999px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;flex-shrink:0}
+.sb-uinfo{overflow:hidden;flex:1}
+.sb-uinfo strong{display:block;color:#E2E8F0;font-size:12px;font-weight:600;white-space:nowrap}
+.sb-uinfo span{font-size:10px;color:#475569}
+.collapsed .sb-uinfo{display:none}
+
+/* ── Main ── */
+#main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── Topbar ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--card);border-bottom:1px solid var(--border);flex-shrink:0;gap:16px}
+.topbar h1{font-size:18px;font-weight:800;line-height:1.2}
+.topbar p{font-size:12px;color:var(--muted);margin-top:2px}
+.tb-actions{display:flex;align-items:center;gap:10px}
+.tb-search{position:relative}
+.tb-search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);width:14px;height:14px;pointer-events:none}
+.tb-search input{padding:7px 12px 7px 30px;border:1px solid var(--border);border-radius:10px;background:var(--muted-bg);font-size:12px;color:var(--fg);width:200px}
+.btn-sm{display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:9px;font-size:12px;font-weight:600}
+.btn-outline{border:1px solid var(--border);background:var(--card);color:var(--muted)}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff}
+.btn-danger{background:rgba(239,68,68,.1);color:var(--red)}
+.btn-success{background:rgba(16,185,129,.1);color:var(--green)}
+
+/* ── Page ── */
+.page{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:18px}
+.page.hidden{display:none!important}
+
+/* ── Grid ── */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.span2{grid-column:span 2}
+
+/* ── Card ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px}
+
+/* ── KPI ── */
+.kpi{border-radius:16px;padding:18px;background:var(--card);border:1px solid var(--border);transition:box-shadow .2s;display:flex;flex-direction:column;gap:14px}
+.kpi:hover{box-shadow:0 4px 20px rgba(0,0,0,.07)}
+.kpi-top{display:flex;align-items:flex-start;justify-content:space-between}
+.kpi-ico{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.kpi-badge{padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.kpi-val{font-size:26px;font-weight:800;line-height:1;font-family:var(--mono)}
+.kpi-lbl{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* ── Table ── */
+.tbl-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+thead th{padding:10px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;background:var(--muted-bg);border-bottom:1px solid var(--border)}
+tbody td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:13px}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#FAFBFC}
+
+/* ── Pill ── */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}
+
+/* ── Avatar ── */
+.av{width:32px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;flex-shrink:0}
+
+/* ── Chart header ── */
+.chart-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.chart-title{font-size:14px;font-weight:700}
+.chart-sub{font-size:11px;color:var(--muted);margin-top:2px}
+canvas{max-height:220px}
+
+/* ── Progress bar ── */
+.pbar{height:6px;background:var(--muted-bg);border-radius:999px;overflow:hidden;flex:1}
+.pfill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary),var(--accent))}
+
+/* ── Loading ── */
+.loader{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--muted);font-size:13px;gap:10px}
+.spinner{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:999px;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Empty ── */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px;color:var(--muted);gap:10px;text-align:center}
+.empty svg{opacity:.25}
+.empty p{font-size:13px}
+
+/* ── WorkHub profile cards ── */
+.wh-card{border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--border)}
+.wh-banner{height:56px}
+.wh-body{padding:0 14px 14px;margin-top:-20px}
+.wh-av{width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;border:3px solid var(--card)}
+.skill-chip{padding:2px 9px;border-radius:999px;font-size:10px;background:rgba(79,70,229,.08);color:var(--primary);font-weight:600}
+
+/* ── Pagination ── */
+.pag{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+.pag-btns{display:flex;gap:4px}
+.pg-btn{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;background:var(--muted-bg);color:var(--muted);transition:all .15s}
+.pg-btn.active{background:var(--primary);color:#fff}
+.pg-btn:hover:not(.active){background:var(--border)}
+
+/* ── Section heading ── */
+.sec-h{font-size:14px;font-weight:700}
+.sec-sub{font-size:11px;color:var(--muted);margin-top:2px;margin-bottom:14px}
+
+/* ── Alert / stat row ── */
+.stat-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.stat-row:last-child{border-bottom:none}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:999px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ── Responsive ── */
+@media(max-width:900px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:1fr}
+  .span2{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+      </svg>
+    </div>
+    <h2>Admin Dashboard</h2>
+    <p>Sign in to manage Code2Career</p>
+    <div class="login-err" id="login-err"></div>
+    <div class="login-field">
+      <label>Email</label>
+      <input type="email" id="l-email" placeholder="admin@platform.com" value="omnia@platform.com"/>
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="login-btn" id="login-btn" onclick="doLogin()">Sign In</button>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="app">
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sb-head">
+    <div class="sb-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+      </svg>
+    </div>
+    <div class="sb-title"><strong>Code2Career</strong><span>Admin Console</span></div>
+    <button class="sb-toggle" onclick="toggleSB()" id="sb-tog">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+  </div>
+
+  <nav id="sb-nav"></nav>
+
+  <div class="sb-foot">
+    <div class="sb-user">
+      <div class="sb-av" id="sb-av-init">OA</div>
+      <div class="sb-uinfo">
+        <strong id="sb-admin-name">Omnia Abdo</strong>
+        <span id="sb-admin-role">Super Admin</span>
+      </div>
+      <button onclick="doLogout()" title="Logout" style="color:#475569;margin-left:auto;flex-shrink:0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div id="main">
+
+<!-- ════ DASHBOARD PAGE ════ -->
+<div class="page" id="page-dashboard">
+  <div class="topbar">
+    <div>
+      <h1>Overview</h1>
+      <p id="dashboard-subtitle">Loading platform data...</p>
+    </div>
+    <div class="tb-actions">
+      <button class="btn-sm btn-outline" onclick="loadDashboard()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="g4" id="kpi-grid">
+    <!-- injected by JS -->
+  </div>
+
+  <div class="g3">
+    <div class="card span2">
+      <div class="chart-hd">
+        <div><div class="chart-title">Registration Trend</div><div class="chart-sub">Students & Companies over last 6 months</div></div>
+      </div>
+      <canvas id="c-growth" height="210"></canvas>
+    </div>
+    <div class="card">
+      <div class="sec-h">Track Distribution</div>
+      <div class="sec-sub">Students per career path</div>
+      <div id="track-dist" style="display:flex;flex-direction:column;gap:10px">
+        <div class="loader"><div class="spinner"></div> Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="sec-h">Recent Students</div>
+      <div class="sec-sub">Last registered students</div>
+      <div id="recent-students"><div class="loader"><div class="spinner"></div></div></div>
+    </div>
+    <div class="card">
+      <div class="sec-h">Recent Companies</div>
+      <div class="sec-sub">Last registered companies</div>
+      <div id="recent-companies"><div class="loader"><div class="spinner"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ STUDENTS PAGE ════ -->
+<div class="page hidden" id="page-students">
+  <div class="topbar">
+    <div><h1>Students</h1><p>All registered students on the platform</p></div>
+    <div class="tb-actions">
+      <div class="tb-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="stu-search" placeholder="Search name / email / university..." oninput="searchStudents()"/>
+      </div>
+      <select id="stu-track-filter" onchange="searchStudents()" style="padding:7px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card);font-size:12px;color:var(--fg)">
+        <option value="">All Tracks</option>
+      </select>
+    </div>
+  </div>
+  <div class="g4" id="stu-kpis">
+    <div class="kpi"><div class="kpi-val" id="s-total">—</div><div class="kpi-lbl">Total Students</div></div>
+    <div class="kpi"><div class="kpi-val" id="s-quiz">—</div><div class="kpi-lbl">Quiz Completed</div></div>
+    <div class="kpi"><div class="kpi-val" id="s-wh">—</div><div class="kpi-lbl">On WorkHub</div></div>
+    <div class="kpi"><div class="kpi-val" id="s-score">—</div><div class="kpi-lbl">Avg Interview Score</div></div>
+  </div>
+  <div style="background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden">
+    <div class="tbl-wrap">
+      <table id="stu-table"><thead><tr><th>Student</th><th>University</th><th>Track</th><th>Quiz</th><th>WorkHub</th><th>Interview</th><th>Joined</th><th>Actions</th></tr></thead>
+      <tbody id="stu-tbody"><tr><td colspan="8"><div class="loader"><div class="spinner"></div> Loading students...</div></td></tr></tbody></table>
+    </div>
+    <div class="pag" id="stu-pag"></div>
+  </div>
+</div>
+
+<!-- ════ COMPANIES PAGE ════ -->
+<div class="page hidden" id="page-companies">
+  <div class="topbar">
+    <div><h1>Companies</h1><p>All registered companies using the platform</p></div>
+    <div class="tb-actions">
+      <div class="tb-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="co-search" placeholder="Search company / email / industry..." oninput="searchCompanies()"/>
+      </div>
+    </div>
+  </div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-val" id="c-total">—</div><div class="kpi-lbl">Total Companies</div></div>
+    <div class="kpi"><div class="kpi-val" id="c-hires">—</div><div class="kpi-lbl">Total Hires</div></div>
+    <div class="kpi"><div class="kpi-val" id="c-prefs">—</div><div class="kpi-lbl">Have Preferences</div></div>
+    <div class="kpi"><div class="kpi-val" id="c-industry">—</div><div class="kpi-lbl">Top Industry</div></div>
+  </div>
+  <div style="background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden">
+    <div class="tbl-wrap">
+      <table id="co-table"><thead><tr><th>Company</th><th>Industry</th><th>Size</th><th>Location</th><th>Hires</th><th>Joined</th><th>Actions</th></tr></thead>
+      <tbody id="co-tbody"><tr><td colspan="7"><div class="loader"><div class="spinner"></div> Loading...</div></td></tr></tbody></table>
+    </div>
+    <div class="pag" id="co-pag"></div>
+  </div>
+</div>
+
+<!-- ════ INTERVIEW PAGE ════ -->
+<div class="page hidden" id="page-interviews">
+  <div class="topbar">
+    <div><h1>Interview Analytics</h1><p>AI-powered mock interview sessions &amp; scores</p></div>
+    <div class="tb-actions">
+      <select id="int-track-filter" onchange="loadInterviews()" style="padding:7px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card);font-size:12px;color:var(--fg)">
+        <option value="">All Tracks</option>
+        <option>Software Engineering</option><option>DevOps</option><option>Cybersecurity</option>
+        <option>AI/ML</option><option>Data Science &amp; Analytics</option><option>Cloud Infrastructure</option>
+        <option>Mobile App Development</option><option>Product Management</option>
+        <option>Quality Assurance</option><option>Data Engineering</option>
+      </select>
+      <select id="int-status-filter" onchange="loadInterviews()" style="padding:7px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card);font-size:12px;color:var(--fg)">
+        <option value="">All Status</option><option value="completed">Completed</option><option value="in-progress">In Progress</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="g4" id="int-kpis">
+    <div class="kpi"><div class="kpi-val" id="i-total">—</div><div class="kpi-lbl">Total Sessions</div></div>
+    <div class="kpi"><div class="kpi-val" id="i-completed">—</div><div class="kpi-lbl">Completed</div></div>
+    <div class="kpi"><div class="kpi-val" id="i-avg">—</div><div class="kpi-lbl">Avg Score</div></div>
+    <div class="kpi"><div class="kpi-val" id="i-inprog">—</div><div class="kpi-lbl">In Progress</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="chart-hd"><div><div class="chart-title">Score by Track</div><div class="chart-sub">Average interview score per career path</div></div></div>
+      <canvas id="c-track-scores" height="220"></canvas>
+    </div>
+    <div class="card">
+      <div class="chart-hd"><div><div class="chart-title">Score Distribution</div><div class="chart-sub">How students scored</div></div></div>
+      <canvas id="c-score-dist" height="220"></canvas>
+    </div>
+  </div>
+
+  <div style="background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden">
+    <div class="tbl-wrap">
+      <table><thead><tr><th>Student</th><th>Track</th><th>Score</th><th>Status</th><th>Questions</th><th>Date</th></tr></thead>
+      <tbody id="int-tbody"><tr><td colspan="6"><div class="loader"><div class="spinner"></div> Loading...</div></td></tr></tbody></table>
+    </div>
+    <div class="pag" id="int-pag"></div>
+  </div>
+</div>
+
+<!-- ════ TRACKS PAGE ════ -->
+<div class="page hidden" id="page-tracks">
+  <div class="topbar">
+    <div><h1>Career Tracks</h1><p>Platform learning paths overview</p></div>
+  </div>
+  <div id="tracks-grid" class="g3">
+    <div style="grid-column:1/-1"><div class="loader"><div class="spinner"></div> Loading tracks...</div></div>
+  </div>
+</div>
+
+<!-- ════ WORKHUB PAGE ════ -->
+<div class="page hidden" id="page-workhub">
+  <div class="topbar">
+    <div><h1>WorkHub</h1><p>Students visible to employers</p></div>
+    <div class="tb-actions">
+      <div class="tb-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="wh-search" placeholder="Search name / university..." oninput="loadWorkhub()"/>
+      </div>
+    </div>
+  </div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-val" id="wh-total">—</div><div class="kpi-lbl">On WorkHub</div></div>
+    <div class="kpi"><div class="kpi-val" id="wh-hires">—</div><div class="kpi-lbl">Total Hires</div></div>
+    <div class="kpi"><div class="kpi-val" id="wh-rate">—</div><div class="kpi-lbl">Participation Rate</div></div>
+    <div class="kpi"><div class="kpi-val" id="wh-scored">—</div><div class="kpi-lbl">With Interview Score</div></div>
+  </div>
+  <div class="g3" id="wh-cards">
+    <div style="grid-column:1/-1"><div class="loader"><div class="spinner"></div> Loading profiles...</div></div>
+  </div>
+  <div class="pag" id="wh-pag" style="background:var(--card);border-radius:14px;border:1px solid var(--border)"></div>
+</div>
+
+<!-- ════ CV ANALYTICS PAGE ════ -->
+<div class="page hidden" id="page-cv">
+  <div class="topbar">
+    <div><h1>CV & Portfolio Analytics</h1><p>CV Builder usage statistics</p></div>
+  </div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-val" id="cv-total">—</div><div class="kpi-lbl">CVs Created</div></div>
+    <div class="kpi"><div class="kpi-val" id="cv-avg-skills">—</div><div class="kpi-lbl">Avg Skills per CV</div></div>
+    <div class="kpi"><div class="kpi-val" id="cv-avg-projects">—</div><div class="kpi-lbl">Avg Projects per CV</div></div>
+    <div class="kpi"><div class="kpi-val" id="cv-top-skill">—</div><div class="kpi-lbl">Most Common Skill</div></div>
+  </div>
+  <div class="card">
+    <div class="sec-h">Top Skills Across All CVs</div>
+    <div class="sec-sub">Most frequently listed skills by students</div>
+    <canvas id="c-cv-skills" height="220"></canvas>
+  </div>
+</div>
+
+<!-- ════ HIRING PAGE ════ -->
+<div class="page hidden" id="page-hiring">
+  <div class="topbar">
+    <div><h1>Hiring Analytics</h1><p>Company hiring activity &amp; top employers</p></div>
+  </div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-val" id="h-total">—</div><div class="kpi-lbl">Total Hires</div></div>
+    <div class="kpi"><div class="kpi-val" id="h-top-co">—</div><div class="kpi-lbl">Top Company</div></div>
+    <div class="kpi"><div class="kpi-val" id="h-top-track">—</div><div class="kpi-lbl">Most Hired Track</div></div>
+    <div class="kpi"><div class="kpi-val" id="h-companies">—</div><div class="kpi-lbl">Companies Hiring</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="sec-h">Hires per Track</div>
+      <div class="sec-sub">Which career paths companies hire most from</div>
+      <canvas id="c-hires-track" height="220"></canvas>
+    </div>
+    <div class="card">
+      <div class="sec-h">Top Hiring Companies</div>
+      <div class="sec-sub">Companies with most hires</div>
+      <div id="top-companies-list" style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+        <div class="loader"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ RECOMMENDATIONS PAGE ════ -->
+<div class="page hidden" id="page-recs">
+  <div class="topbar">
+    <div><h1>Recommendation Engine</h1><p>AI matching between students and companies</p></div>
+  </div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-val" id="r-total">—</div><div class="kpi-lbl">Students Recommended</div></div>
+    <div class="kpi"><div class="kpi-val" id="r-prefs">—</div><div class="kpi-lbl">Companies with Preferences</div></div>
+    <div class="kpi"><div class="kpi-val" id="r-top-skill">—</div><div class="kpi-lbl">Most Wanted Skill</div></div>
+    <div class="kpi"><div class="kpi-val" id="r-top-track">—</div><div class="kpi-lbl">Most Wanted Track</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="sec-h">Top Requested Skills by Companies</div>
+      <canvas id="c-req-skills" height="220"></canvas>
+    </div>
+    <div class="card">
+      <div class="sec-h">Top Requested Tracks by Companies</div>
+      <canvas id="c-req-tracks" height="220"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ════ QUIZ FEEDBACK PAGE ════ -->
+<div class="page hidden" id="page-quiz-feedback">
+  <div class="topbar">
+    <div><h1>Quiz Feedback</h1><p>Student feedback on quiz relevance and recommendation accuracy</p></div>
+    <div class="tb-actions">
+      <span style="font-size:12px;color:var(--muted)">⭐ Ratings from 1–5</span>
+    </div>
+  </div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-val" id="qf-total">—</div><div class="kpi-lbl">Total Responses</div></div>
+    <div class="kpi"><div class="kpi-val" id="qf-avg-qr">—</div><div class="kpi-lbl">Avg Question Relevance</div></div>
+    <div class="kpi"><div class="kpi-val" id="qf-avg-ta">—</div><div class="kpi-lbl">Avg Track Accuracy</div></div>
+    <div class="kpi"><div class="kpi-val" id="qf-5star">—</div><div class="kpi-lbl">5-Star Reviews</div></div>
+  </div>
+  <div class="g2" style="margin-bottom:1.5rem">
+    <div class="card">
+      <div class="sec-h">Avg Rating by Track</div>
+      <canvas id="c-qf-track" height="220"></canvas>
+    </div>
+    <div class="card">
+      <div class="sec-h">Rating Distribution</div>
+      <canvas id="c-qf-dist" height="220"></canvas>
+    </div>
+  </div>
+  <div style="background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Track</th><th>Q. Relevance</th><th>Track Accuracy</th><th>Comment</th><th>Date</th></tr></thead>
+        <tbody id="qf-tbody"><tr><td colspan="6"><div class="loader"><div class="spinner"></div> Loading...</div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ══════════════════════════════
+// CONFIG
+// ══════════════════════════════
+const API = 'http://localhost:5000/api/admin';
+let adminToken = localStorage.getItem('adminToken') || '';
+let currentPage = 'dashboard';
+let sbCollapsed = false;
+const charts = {};
+let stuPage = 1, coPage = 1, intPage = 1, whPage = 1;
+
+// ── Nav items ──
+const NAV = [
+  {id:'dashboard',  label:'Dashboard',          icon:'M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z'},
+  {id:'students',   label:'Students',            icon:'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 7a4 4 0 100-8 4 4 0 000 8'},
+  {id:'companies',  label:'Companies',           icon:'M3 21V7l9-4 9 4v14M9 21v-7h6v7'},
+  {id:'interviews', label:'Interviews',          icon:'M12 2a3 3 0 013 3v7a3 3 0 01-6 0V5a3 3 0 013-3zM19 10v2a7 7 0 01-14 0v-2M12 19v3'},
+  {id:'tracks',     label:'Career Tracks',       icon:'M3 6l9-3 9 3v13l-9 3-9-3z'},
+  {id:'workhub',    label:'WorkHub',             icon:'M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM12 15v2M8 15v2M16 15v2'},
+  {id:'cv',         label:'CV Analytics',        icon:'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8'},
+  {id:'hiring',     label:'Hiring',              icon:'M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 001 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z'},
+  {id:'recs',       label:'Recommendations',     icon:'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'},
+  {id:'quiz-feedback', label:'Quiz Feedback', icon:'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'},
+];
+
+function renderNav(){
+  document.getElementById('sb-nav').innerHTML = NAV.map(n=>`
+    <button class="nav-item${currentPage===n.id?' active':''}" onclick="goTo('${n.id}')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="${n.icon}"/></svg>
+      <span class="nav-lbl">${n.label}</span>
+    </button>
+  `).join('');
+}
+
+function goTo(id){
+  currentPage = id;
+  document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+  document.getElementById('page-'+id).classList.remove('hidden');
+  renderNav();
+  loadPage(id);
+}
+
+function toggleSB(){
+  sbCollapsed = !sbCollapsed;
+  document.getElementById('sidebar').classList.toggle('collapsed',sbCollapsed);
+  const tog = document.getElementById('sb-tog');
+  tog.innerHTML = sbCollapsed
+    ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>`
+    : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>`;
+}
+
+// ── API Helpers ──
+async function apiFetch(path){
+  const r = await fetch(`${API}${path}`,{headers:{'Authorization':`Bearer ${adminToken}`}});
+  if(r.status===401||r.status===403){ doLogout(); return null; }
+  if(!r.ok) throw new Error('API '+r.status);
+  return r.json();
+}
+
+async function apiPost(path, body){
+  const r = await fetch(`${API}${path}`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':`Bearer ${adminToken}`},
+    body:JSON.stringify(body)
+  });
+  if(!r.ok) throw new Error('API '+r.status);
+  return r.json();
+}
+
+async function apiPut(path, body){
+  const r = await fetch(`${API}${path}`,{
+    method:'PUT',
+    headers:{'Content-Type':'application/json','Authorization':`Bearer ${adminToken}`},
+    body:JSON.stringify(body)
+  });
+  if(!r.ok) throw new Error('API '+r.status);
+  return r.json();
+}
+
+// ── Login / Logout ──
+async function doLogin(){
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  const btn   = document.getElementById('login-btn');
+  const err   = document.getElementById('login-err');
+  err.style.display='none';
+  if(!email||!pass){err.textContent='Email and password required';err.style.display='block';return;}
+  btn.disabled=true; btn.textContent='Signing in...';
+  try{
+    const r = await fetch(`${API}/login`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email,password:pass})
+    });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error||'Login failed');
+    adminToken = d.token;
+    localStorage.setItem('adminToken',adminToken);
+    const admin = d.admin||{};
+    document.getElementById('sb-admin-name').textContent = admin.name||'Admin';
+    document.getElementById('sb-admin-role').textContent = admin.role||'Admin';
+    document.getElementById('sb-av-init').textContent = (admin.name||'A').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    renderNav();
+    loadPage('dashboard');
+  }catch(e){
+    err.textContent=e.message; err.style.display='block';
+    btn.disabled=false; btn.textContent='Sign In';
+  }
+}
+
+function doLogout(){
+  localStorage.removeItem('adminToken');
+  adminToken='';
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+}
+
+// ── Chart helper ──
+function mkChart(id,cfg){
+  if(charts[id]) charts[id].destroy();
+  const el=document.getElementById(id);
+  if(!el) return;
+  charts[id]=new Chart(el.getContext('2d'),cfg);
+}
+
+const COLORS=['#4F46E5','#8B5CF6','#06B6D4','#10B981','#F59E0B','#EF4444','#EC4899','#0EA5E9','#84CC16','#F97316'];
+
+// ── Utils ──
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}) : '—';
+const fmtNum  = n => n!=null ? Number(n).toLocaleString() : '—';
+const scoreColor = s => s>=80?'#10B981':s>=60?'#F59E0B':'#EF4444';
+const ck = v => v
+  ? `<span style="color:#10B981;font-size:16px">✓</span>`
+  : `<span style="color:#CBD5E1;font-size:16px">–</span>`;
+
+function pill(label,color,bg){
+  return `<span class="pill" style="background:${bg};color:${color}">${label}</span>`;
+}
+
+function av(name,gradient){
+  const init=(name||'?').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  return `<div class="av" style="background:${gradient||'linear-gradient(135deg,#4F46E5,#8B5CF6)'}">${init}</div>`;
+}
+
+function paginator(total,page,limit,onPage,container){
+  const pages=Math.ceil(total/limit)||1;
+  const el=document.getElementById(container);
+  if(!el) return;
+  let btns='';
+  const show=[];
+  for(let i=1;i<=pages;i++){
+    if(i===1||i===pages||Math.abs(i-page)<=1) show.push(i);
+  }
+  let prev=-1;
+  show.forEach(i=>{
+    if(prev!==-1&&i-prev>1) btns+=`<span class="pg-btn" style="cursor:default">…</span>`;
+    btns+=`<button class="pg-btn${i===page?' active':''}" onclick="${onPage}(${i})">${i}</button>`;
+    prev=i;
+  });
+  el.innerHTML=`<span>Showing page ${page} of ${pages} (${fmtNum(total)} total)</span><div class="pag-btns">${btns}</div>`;
+}
+
+// ══════════════════════════════
+// DASHBOARD
+// ══════════════════════════════
+async function loadDashboard(){
+  document.getElementById('kpi-grid').innerHTML=`<div class="loader" style="grid-column:1/-1"><div class="spinner"></div> Loading stats...</div>`;
+  try{
+    const d = await apiFetch('/stats');
+    if(!d) return;
+    const s=d.stats||{};
+    document.getElementById('dashboard-subtitle').textContent=
+      `${fmtNum(s.totalStudents)} students · ${fmtNum(s.totalCompanies)} companies · ${fmtNum(s.totalInterviews)} interviews`;
+
+    // KPIs
+    const kpis=[
+      {label:'Total Students',val:fmtNum(s.totalStudents),color:'#4F46E5',icon:'👩‍🎓'},
+      {label:'Total Companies',val:fmtNum(s.totalCompanies),color:'#8B5CF6',icon:'🏢'},
+      {label:'Quiz Completed',val:`${fmtNum(s.quizCompletedCount)} <small style="font-size:14px;font-weight:500;color:var(--muted)">(${s.quizCompletionRate}%)</small>`,color:'#06B6D4',icon:'🧠'},
+      {label:'Total Interviews',val:fmtNum(s.totalInterviews),color:'#10B981',icon:'🎤'},
+      {label:'Completed Interviews',val:fmtNum(s.completedInterviews),color:'#F59E0B',icon:'✅'},
+      {label:'Total Hires',val:fmtNum(s.totalHires),color:'#EF4444',icon:'🤝'},
+      {label:'On WorkHub',val:`${fmtNum(s.studentsOnWorkHub)} <small style="font-size:14px;font-weight:500;color:var(--muted)">(${s.workHubParticipationRate}%)</small>`,color:'#EC4899',icon:'💼'},
+      {label:'Avg Interview Score',val:s.avgInterviewScore!=null?`${s.avgInterviewScore}<small style="font-size:14px">/100</small>`:'N/A',color:'#0EA5E9',icon:'📊'},
+    ];
+    document.getElementById('kpi-grid').innerHTML=kpis.map(k=>`
+      <div class="kpi">
+        <div class="kpi-top">
+          <div class="kpi-ico" style="background:${k.color}15;font-size:20px">${k.icon}</div>
+        </div>
+        <div>
+          <div class="kpi-val" style="color:${k.color}">${k.val}</div>
+          <div class="kpi-lbl">${k.label}</div>
+        </div>
+      </div>`).join('');
+
+    // Track distribution
+    const td=document.getElementById('track-dist');
+    if(d.trackDistribution&&d.trackDistribution.length){
+      const max=Math.max(...d.trackDistribution.map(x=>x.count));
+      td.innerHTML=d.trackDistribution.map((t,i)=>`
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:130px;font-size:11px;font-weight:600;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.trackName||'Unknown'}</div>
+          <div class="pbar"><div class="pfill" style="width:${Math.round(t.count/max*100)}%;background:${COLORS[i%COLORS.length]}"></div></div>
+          <div style="width:32px;font-size:12px;font-weight:700;font-family:var(--mono);text-align:right">${t.count}</div>
+        </div>`).join('');
+    } else {
+      td.innerHTML=`<div class="empty"><p>No track data yet</p></div>`;
+    }
+
+    // Recent students
+    const rs=document.getElementById('recent-students');
+    if(d.recentStudents&&d.recentStudents.length){
+      rs.innerHTML=d.recentStudents.map(s=>`
+        <div class="stat-row">
+          ${av(s.fullName)}
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.fullName||'N/A'}</div>
+            <div style="font-size:11px;color:var(--muted)">${s.email}</div>
+          </div>
+          ${s.quizCompleted ? pill('Quiz ✓','#10B981','rgba(16,185,129,.1)') : pill('No Quiz','#F59E0B','rgba(245,158,11,.1)')}
+        </div>`).join('');
+    } else { rs.innerHTML=`<div class="empty"><p>No students yet</p></div>`; }
+
+    // Recent companies
+    const rc=document.getElementById('recent-companies');
+    if(d.recentCompanies&&d.recentCompanies.length){
+      rc.innerHTML=d.recentCompanies.map(c=>`
+        <div class="stat-row">
+          ${av(c.companyName,'linear-gradient(135deg,#8B5CF6,#EC4899)')}
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:600">${c.companyName||'N/A'}</div>
+            <div style="font-size:11px;color:var(--muted)">${c.industryType||'—'}</div>
+          </div>
+          <span style="font-size:11px;color:var(--muted);font-family:var(--mono)">${fmtDate(c.createdAt)}</span>
+        </div>`).join('');
+    } else { rc.innerHTML=`<div class="empty"><p>No companies yet</p></div>`; }
+
+    // Growth chart
+    if(d.registrationTrend&&d.registrationTrend.length){
+      const months={1:'Jan',2:'Feb',3:'Mar',4:'Apr',5:'May',6:'Jun',7:'Jul',8:'Aug',9:'Sep',10:'Oct',11:'Nov',12:'Dec'};
+      const studentData={}, companyData={}, labels=new Set();
+      d.registrationTrend.forEach(r=>{
+        const key=`${months[r._id.month]} ${r._id.year}`;
+        labels.add(key);
+        if(r._id.type==='student') studentData[key]=(studentData[key]||0)+r.count;
+        else companyData[key]=(companyData[key]||0)+r.count;
+      });
+      const lblArr=[...labels];
+      mkChart('c-growth',{type:'line',data:{labels:lblArr,datasets:[
+        {label:'Students',data:lblArr.map(l=>studentData[l]||0),borderColor:'#4F46E5',backgroundColor:'rgba(79,70,229,.1)',fill:true,tension:.4,borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#4F46E5'},
+        {label:'Companies',data:lblArr.map(l=>companyData[l]||0),borderColor:'#8B5CF6',backgroundColor:'rgba(139,92,246,.08)',fill:true,tension:.4,borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#8B5CF6'}
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'Plus Jakarta Sans',size:11}}}},scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:11},color:'#64748B'}},y:{grid:{color:'rgba(0,0,0,.04)'},border:{display:false},ticks:{font:{size:11},color:'#64748B'}}}}});
+    }
+  }catch(e){console.error(e);}
+}
+
+// ══════════════════════════════
+// STUDENTS
+// ══════════════════════════════
+async function loadStudents(page=1){
+  stuPage=page;
+  const search=document.getElementById('stu-search')?.value||'';
+  const track=document.getElementById('stu-track-filter')?.value||'';
+  const tbody=document.getElementById('stu-tbody');
+  tbody.innerHTML=`<tr><td colspan="8"><div class="loader"><div class="spinner"></div> Loading...</div></td></tr>`;
+  try{
+    const params=new URLSearchParams({page,limit:15});
+    if(search) params.set('search',search);
+    if(track) params.set('track',track);
+    const d=await apiFetch(`/students?${params}`);
+    if(!d) return;
+
+    // Update KPIs from dashboard stats
+    document.getElementById('s-total').textContent=fmtNum(d.pagination.total);
+
+    tbody.innerHTML=d.students.length ? d.students.map(s=>{
+      const track=s.recommendedTrack?.name||'—';
+      const score=s.lastInterviewScore;
+      return `<tr>
+        <td><div style="display:flex;align-items:center;gap:10px">
+          ${av(s.fullName)}
+          <div><div style="font-size:13px;font-weight:600">${s.fullName||'N/A'}</div>
+          <div style="font-size:11px;color:var(--muted)">${s.email}</div></div>
+        </div></td>
+        <td style="font-size:12px">${s.university||'—'}</td>
+        <td>${track!=='—'?pill(track,'#4F46E5','rgba(79,70,229,.08)'):'<span style="color:var(--muted)">—</span>'}</td>
+        <td>${ck(s.quizCompleted)}</td>
+        <td>${ck(s.isOnWorkHub)}</td>
+        <td>${score!=null?`<span style="font-weight:700;color:${scoreColor(score)};font-family:var(--mono)">${score}</span>`:'—'}</td>
+        <td style="font-size:11px;color:var(--muted);font-family:var(--mono)">${fmtDate(s.createdAt)}</td>
+        <td>
+          <button class="btn-sm btn-danger" onclick="blockUser('${s._id}','block')" style="font-size:11px;padding:4px 8px">Block</button>
+          <button class="btn-sm btn-danger" onclick="deleteUser('${s._id}')" style="font-size:11px;padding:4px 8px;margin-left:4px">Delete</button>
+        </td>
+      </tr>`;
+    }).join('') : `<tr><td colspan="8"><div class="empty"><p>No students found</p></div></td></tr>`;
+
+    paginator(d.pagination.total,page,15,'loadStudents','stu-pag');
+  }catch(e){console.error(e);tbody.innerHTML=`<tr><td colspan="8"><div class="empty"><p>Failed to load data</p></div></td></tr>`;}
+}
+
+let stuSearchTimeout;
+function searchStudents(){
+  clearTimeout(stuSearchTimeout);
+  stuSearchTimeout=setTimeout(()=>loadStudents(1),400);
+}
+
+async function blockUser(userId,action){
+  if(!confirm(`Are you sure you want to ${action} this user?`)) return;
+  try{
+    await apiPut(`/users/${userId}`,{action});
+    alert(`User ${action}ed successfully`);
+    loadStudents(stuPage);
+  }catch(e){alert('Failed: '+e.message);}
+}
+
+async function deleteUser(userId){
+  if(!confirm('Delete this user permanently? This cannot be undone.')) return;
+  try{
+    await apiPut(`/users/${userId}`,{action:'delete'});
+    alert('User deleted');
+    loadStudents(stuPage);
+  }catch(e){alert('Failed: '+e.message);}
+}
+
+async function loadStudentKPIs(){
+  try{
+    const d=await apiFetch('/stats');
+    if(!d) return;
+    const s=d.stats;
+    document.getElementById('s-total').textContent=fmtNum(s.totalStudents);
+    document.getElementById('s-quiz').textContent=`${fmtNum(s.quizCompletedCount)} (${s.quizCompletionRate}%)`;
+    document.getElementById('s-wh').textContent=fmtNum(s.studentsOnWorkHub);
+    document.getElementById('s-score').textContent=s.avgInterviewScore!=null?`${s.avgInterviewScore}/100`:'N/A';
+  }catch(e){}
+}
+
+async function populateTrackFilter(){
+  try{
+    const d=await apiFetch('/tracks');
+    if(!d) return;
+    const sel=document.getElementById('stu-track-filter');
+    if(!sel) return;
+    d.tracks.forEach(t=>{
+      const o=document.createElement('option');
+      o.value=t.name; o.textContent=t.name;
+      sel.appendChild(o);
+    });
+  }catch(e){}
+}
+
+// ══════════════════════════════
+// COMPANIES
+// ══════════════════════════════
+async function loadCompanies(page=1){
+  coPage=page;
+  const search=document.getElementById('co-search')?.value||'';
+  const tbody=document.getElementById('co-tbody');
+  tbody.innerHTML=`<tr><td colspan="7"><div class="loader"><div class="spinner"></div> Loading...</div></td></tr>`;
+  try{
+    const params=new URLSearchParams({page,limit:15});
+    if(search) params.set('search',search);
+    const d=await apiFetch(`/companies?${params}`);
+    if(!d) return;
+    document.getElementById('c-total').textContent=fmtNum(d.pagination.total);
+
+    tbody.innerHTML=d.companies.length?d.companies.map(c=>`<tr>
+      <td><div style="display:flex;align-items:center;gap:10px">
+        ${av(c.companyName,'linear-gradient(135deg,#8B5CF6,#EC4899)')}
+        <div><div style="font-size:13px;font-weight:600">${c.companyName||'N/A'}</div>
+        <div style="font-size:11px;color:var(--muted)">${c.email}</div></div>
+      </div></td>
+      <td style="font-size:12px">${c.industryType||'—'}</td>
+      <td style="font-size:12px">${c.companySize||'—'}</td>
+      <td style="font-size:12px">${c.location||'—'}</td>
+      <td style="font-weight:700;color:var(--primary);font-family:var(--mono)">${fmtNum(c.hiresCount)}</td>
+      <td style="font-size:11px;color:var(--muted);font-family:var(--mono)">${fmtDate(c.createdAt)}</td>
+      <td>
+        <button class="btn-sm btn-danger" onclick="blockUser('${c._id}','block')" style="font-size:11px;padding:4px 8px">Block</button>
+        <button class="btn-sm btn-danger" onclick="deleteUser('${c._id}')" style="font-size:11px;padding:4px 8px;margin-left:4px">Delete</button>
+      </td>
+    </tr>`).join(''):`<tr><td colspan="7"><div class="empty"><p>No companies found</p></div></td></tr>`;
+
+    paginator(d.pagination.total,page,15,'loadCompanies','co-pag');
+
+    // Update extra KPIs
+    const topIndustry = d.companies.reduce((acc,c)=>{
+      if(c.industryType) acc[c.industryType]=(acc[c.industryType]||0)+1;
+      return acc;
+    },{});
+    const top=Object.entries(topIndustry).sort((a,b)=>b[1]-a[1])[0];
+    if(top) document.getElementById('c-industry').textContent=top[0];
+    document.getElementById('c-hires').textContent=d.companies.reduce((s,c)=>s+(c.hiresCount||0),0).toLocaleString();
+  }catch(e){console.error(e);}
+}
+
+let coSearchTimeout;
+function searchCompanies(){
+  clearTimeout(coSearchTimeout);
+  coSearchTimeout=setTimeout(()=>loadCompanies(1),400);
+}
+
+// ══════════════════════════════
+// INTERVIEWS
+// ══════════════════════════════
+async function loadInterviews(page=1){
+  if(typeof page!=='number') page=intPage;
+  intPage=page;
+  const track=document.getElementById('int-track-filter')?.value||'';
+  const status=document.getElementById('int-status-filter')?.value||'';
+  const tbody=document.getElementById('int-tbody');
+  tbody.innerHTML=`<tr><td colspan="6"><div class="loader"><div class="spinner"></div> Loading...</div></td></tr>`;
+  try{
+    const params=new URLSearchParams({page,limit:15});
+    if(track) params.set('track',track);
+    if(status) params.set('status',status);
+    const d=await apiFetch(`/interviews?${params}`);
+    if(!d) return;
+
+    // KPIs
+    const completed=d.sessions.filter(s=>s.status==='completed').length;
+    const inprog=d.sessions.filter(s=>s.status==='in-progress').length;
+    document.getElementById('i-total').textContent=fmtNum(d.pagination.total);
+    document.getElementById('i-completed').textContent=fmtNum(completed);
+    document.getElementById('i-inprog').textContent=fmtNum(inprog);
+    if(d.scoreByTrack&&d.scoreByTrack.length){
+      const avgAll=Math.round(d.scoreByTrack.reduce((s,t)=>s+t.avgScore,0)/d.scoreByTrack.length);
+      document.getElementById('i-avg').textContent=avgAll+'/100';
+
+      // Chart: score by track
+      mkChart('c-track-scores',{type:'bar',data:{
+        labels:d.scoreByTrack.map(t=>t._id),
+        datasets:[{label:'Avg Score',data:d.scoreByTrack.map(t=>Math.round(t.avgScore)),
+          backgroundColor:d.scoreByTrack.map((_,i)=>COLORS[i%COLORS.length]),borderRadius:6}]
+      },options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(0,0,0,.04)'},border:{display:false},ticks:{font:{size:11},color:'#64748B'}},y:{grid:{display:false},border:{display:false},ticks:{font:{size:10},color:'#64748B'}}}}});
+
+      // Score distribution
+      const buckets=[0,0,0,0,0];
+      d.sessions.forEach(s=>{ if(s.finalScore!=null){ const b=Math.min(4,Math.floor(s.finalScore/20)); buckets[b]++; } });
+      mkChart('c-score-dist',{type:'bar',data:{
+        labels:['0–20','21–40','41–60','61–80','81–100'],
+        datasets:[{data:buckets,backgroundColor:['#EF4444','#F97316','#F59E0B','#4F46E5','#10B981'],borderRadius:6}]
+      },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:11},color:'#64748B'}},y:{grid:{color:'rgba(0,0,0,.04)'},border:{display:false},ticks:{font:{size:11},color:'#64748B'}}}}});
+    }
+
+    tbody.innerHTML=d.sessions.length?d.sessions.map(s=>{
+      const score=s.finalScore;
+      const user=s.userId;
+      return `<tr>
+        <td><div style="display:flex;align-items:center;gap:8px">
+          ${av(user?.fullName||'?')}
+          <div><div style="font-size:12px;font-weight:600">${user?.fullName||'Unknown'}</div>
+          <div style="font-size:10px;color:var(--muted)">${user?.email||'—'}</div></div>
+        </div></td>
+        <td style="font-size:12px">${s.track||'—'}</td>
+        <td>${score!=null?`<span style="font-weight:800;color:${scoreColor(score)};font-family:var(--mono)">${score}</span>`:'—'}</td>
+        <td>${s.status==='completed'?pill('Completed','#10B981','rgba(16,185,129,.1)'):s.status==='in-progress'?pill('In Progress','#F59E0B','rgba(245,158,11,.1)'):pill(s.status,'#64748B','rgba(100,116,139,.1)')}</td>
+        <td style="font-size:12px;font-family:var(--mono)">${s.questions?.length||0} Qs</td>
+        <td style="font-size:11px;color:var(--muted);font-family:var(--mono)">${fmtDate(s.createdAt)}</td>
+      </tr>`;
+    }).join(''):`<tr><td colspan="6"><div class="empty"><p>No sessions found</p></div></td></tr>`;
+
+    paginator(d.pagination.total,page,15,'loadInterviews','int-pag');
+  }catch(e){console.error(e);}
+}
+
+// ══════════════════════════════
+// TRACKS
+// ══════════════════════════════
+async function loadTracks(){
+  const grid=document.getElementById('tracks-grid');
+  grid.innerHTML=`<div style="grid-column:1/-1"><div class="loader"><div class="spinner"></div> Loading...</div></div>`;
+  try{
+    const d=await apiFetch('/tracks');
+    if(!d||!d.tracks.length){grid.innerHTML=`<div style="grid-column:1/-1"><div class="empty"><p>No tracks found</p></div></div>`;return;}
+    grid.innerHTML=d.tracks.map((t,i)=>`
+      <div class="card" style="border-top:3px solid ${COLORS[i%COLORS.length]}">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div style="font-size:20px">${t.icon||'🚀'}</div>
+          ${pill(t.difficulty,'#64748B','rgba(100,116,139,.1)')}
+        </div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:6px">${t.name}</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:14px;line-height:1.5">${(t.description||'').substring(0,100)}…</div>
+        <div style="display:flex;gap:16px;font-size:12px">
+          <div><span style="font-weight:700;color:${COLORS[i%COLORS.length]}">${fmtNum(t.studentCount)}</span><span style="color:var(--muted)"> students</span></div>
+          <div><span style="font-weight:700">${fmtNum(t.interviewCount)}</span><span style="color:var(--muted)"> interviews</span></div>
+          ${t.avgInterviewScore!=null?`<div><span style="font-weight:700;color:${scoreColor(t.avgInterviewScore)}">${t.avgInterviewScore}</span><span style="color:var(--muted)">/100 avg</span></div>`:''}
+        </div>
+        <div style="margin-top:12px;font-size:11px;color:var(--muted)">⏱ ${t.estimatedDuration||'—'}</div>
+      </div>`).join('');
+  }catch(e){grid.innerHTML=`<div style="grid-column:1/-1"><div class="empty"><p>Failed to load tracks</p></div></div>`;}
+}
+
+// ══════════════════════════════
+// WORKHUB
+// ══════════════════════════════
+async function loadWorkhub(page=1){
+  if(typeof page!=='number') page=whPage;
+  whPage=page;
+  const search=document.getElementById('wh-search')?.value||'';
+  const cards=document.getElementById('wh-cards');
+  cards.innerHTML=`<div style="grid-column:1/-1"><div class="loader"><div class="spinner"></div> Loading...</div></div>`;
+  try{
+    const params=new URLSearchParams({page,limit:6});
+    if(search) params.set('search',search);
+    const d=await apiFetch(`/workhub?${params}`);
+    if(!d) return;
+
+    // get stats for kpis
+    const stats=await apiFetch('/stats');
+    if(stats){
+      document.getElementById('wh-total').textContent=fmtNum(stats.stats.studentsOnWorkHub);
+      document.getElementById('wh-hires').textContent=fmtNum(stats.stats.totalHires);
+      document.getElementById('wh-rate').textContent=(stats.stats.workHubParticipationRate||0)+'%';
+      document.getElementById('wh-scored').textContent=fmtNum(stats.stats.candidatesWithScores||0);
+    }
+
+    const gradients=['linear-gradient(135deg,#4F46E5,#8B5CF6)','linear-gradient(135deg,#06B6D4,#4F46E5)','linear-gradient(135deg,#10B981,#06B6D4)','linear-gradient(135deg,#F59E0B,#EF4444)','linear-gradient(135deg,#EC4899,#8B5CF6)','linear-gradient(135deg,#84CC16,#06B6D4)'];
+
+    cards.innerHTML=d.students.length?d.students.map((s,i)=>{
+      const grad=gradients[i%gradients.length];
+      const init=(s.fullName||'?').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+      const score=s.lastInterviewScore;
+      return `
+        <div class="wh-card">
+          <div class="wh-banner" style="background:${grad}"></div>
+          <div class="wh-body">
+            <div class="wh-av" style="background:${grad}">${init}</div>
+            <div style="margin-top:8px">
+              <div style="font-size:13px;font-weight:700">${s.fullName||'N/A'}</div>
+              <div style="font-size:11px;color:var(--muted)">${s.recommendedTrack?.name||'No track'}</div>
+              <div style="font-size:11px;color:var(--muted)">${s.university||'—'}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">
+                ${(s.skills||[]).slice(0,4).map(sk=>`<span class="skill-chip">${sk}</span>`).join('')}
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+                <span style="font-size:11px;color:var(--muted)">${s.projectsCount||0} projects</span>
+                ${score!=null?`<span style="font-size:12px;font-weight:700;color:${scoreColor(score)};font-family:var(--mono)">${score}/100</span>`:'<span style="font-size:11px;color:var(--muted)">No interview</span>'}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }).join(''):`<div style="grid-column:1/-1"><div class="empty"><p>No WorkHub profiles found</p></div></div>`;
+
+    paginator(d.pagination.total,page,6,'loadWorkhub','wh-pag');
+  }catch(e){cards.innerHTML=`<div style="grid-column:1/-1"><div class="empty"><p>Failed to load</p></div></div>`;}
+}
+
+// ══════════════════════════════
+// CV ANALYTICS
+// ══════════════════════════════
+async function loadCVAnalytics(){
+  try{
+    const d=await apiFetch('/cv-analytics');
+    if(!d) return;
+    document.getElementById('cv-total').textContent=fmtNum(d.totalCVs);
+    document.getElementById('cv-avg-skills').textContent=d.avgSkills||'—';
+    document.getElementById('cv-avg-projects').textContent=d.avgProjects||'—';
+    document.getElementById('cv-top-skill').textContent=d.topSkills?.[0]?.skill||'—';
+
+    if(d.topSkills?.length){
+      mkChart('c-cv-skills',{type:'bar',data:{
+        labels:d.topSkills.map(s=>s.skill),
+        datasets:[{label:'CVs with this skill',data:d.topSkills.map(s=>s.count),backgroundColor:d.topSkills.map((_,i)=>COLORS[i%COLORS.length]),borderRadius:6}]
+      },options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(0,0,0,.04)'},border:{display:false},ticks:{font:{size:11},color:'#64748B'}},y:{grid:{display:false},border:{display:false},ticks:{font:{size:11},color:'#64748B'}}}}});
+    }
+  }catch(e){console.error(e);}
+}
+
+// ══════════════════════════════
+// HIRING
+// ══════════════════════════════
+async function loadHiring(){
+  try{
+    const d=await apiFetch('/hiring');
+    if(!d) return;
+    document.getElementById('h-total').textContent=fmtNum(d.totalHires);
+    document.getElementById('h-companies').textContent=fmtNum(d.topCompanies?.length||0);
+    document.getElementById('h-top-co').textContent=d.topCompanies?.[0]?.companyName||'—';
+    document.getElementById('h-top-track').textContent=d.hiresPerTrack?.[0]?._id||'—';
+
+    if(d.hiresPerTrack?.length){
+      mkChart('c-hires-track',{type:'bar',data:{
+        labels:d.hiresPerTrack.map(t=>t._id||'Unknown'),
+        datasets:[{data:d.hiresPerTrack.map(t=>t.count),backgroundColor:d.hiresPerTrack.map((_,i)=>COLORS[i%COLORS.length]),borderRadius:6}]
+      },options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(0,0,0,.04)'},border:{display:false},ticks:{font:{size:11},color:'#64748B'}},y:{grid:{display:false},border:{display:false},ticks:{font:{size:10},color:'#64748B'}}}}});
+    }
+
+    const list=document.getElementById('top-companies-list');
+    if(d.topCompanies?.length){
+      list.innerHTML=d.topCompanies.map((c,i)=>`
+        <div style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;background:var(--muted-bg)">
+          <div style="width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;background:${COLORS[i%COLORS.length]}">${i+1}</div>
+          <div style="flex:1;font-size:13px;font-weight:600">${c.companyName||'Unknown'}</div>
+          <div style="font-weight:800;color:${COLORS[i%COLORS.length]};font-family:var(--mono)">${c.count}</div>
+        </div>`).join('');
+    } else { list.innerHTML=`<div class="empty"><p>No hiring data yet</p></div>`; }
+  }catch(e){console.error(e);}
+}
+
+// ══════════════════════════════
+// RECOMMENDATIONS
+// ══════════════════════════════
+async function loadRecs(){
+  try{
+    const d=await apiFetch('/recommendations');
+    if(!d) return;
+    document.getElementById('r-prefs').textContent=fmtNum(d.totalPrefs);
+    document.getElementById('r-top-skill').textContent=d.topPreferredSkills?.[0]?._id||'—';
+    document.getElementById('r-top-track').textContent=d.topPreferredTracks?.[0]?._id||'—';
+
+    // total recommended students
+    const stats=await apiFetch('/stats');
+    if(stats) document.getElementById('r-total').textContent=fmtNum(stats.stats.quizCompletedCount);
+
+    if(d.topPreferredSkills?.length){
+      mkChart('c-req-skills',{type:'bar',data:{
+        labels:d.topPreferredSkills.map(s=>s._id),
+        datasets:[{data:d.topPreferredSkills.map(s=>s.count),backgroundColor:d.topPreferredSkills.map((_,i)=>COLORS[i%COLORS.length]),borderRadius:6}]
+      },options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(0,0,0,.04)'},border:{display:false},ticks:{font:{size:11},color:'#64748B'}},y:{grid:{display:false},border:{display:false},ticks:{font:{size:10},color:'#64748B'}}}}});
+    }
+    if(d.topPreferredTracks?.length){
+      mkChart('c-req-tracks',{type:'bar',data:{
+        labels:d.topPreferredTracks.map(t=>t._id),
+        datasets:[{data:d.topPreferredTracks.map(t=>t.count),backgroundColor:d.topPreferredTracks.map((_,i)=>COLORS[i%COLORS.length]),borderRadius:6}]
+      },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:10},color:'#64748B'}},y:{grid:{color:'rgba(0,0,0,.04)'},border:{display:false},ticks:{font:{size:11},color:'#64748B'}}}}});
+    }
+  }catch(e){console.error(e);}
+}
+
+// ══════════════════════════════
+// QUIZ FEEDBACK
+// ══════════════════════════════
+function renderStars(n){
+  return Array.from({length:5},(_,i)=>`<span style="color:${i<n?'#F59E0B':'#CBD5E1'};font-size:14px">★</span>`).join('');
+}
+
+async function loadQuizFeedback(){
+  try{
+    const d=await apiFetch('/quiz-feedback');
+    if(!d) return;
+    document.getElementById('qf-total').textContent=fmtNum(d.total);
+    document.getElementById('qf-avg-qr').textContent=d.total?`${d.avgQuestionRelevance}/5`:'—';
+    document.getElementById('qf-avg-ta').textContent=d.total?`${d.avgTrackAccuracy}/5`:'—';
+    document.getElementById('qf-5star').textContent=d.total?d.feedbacks.filter(f=>f.questionRelevance===5&&f.trackAccuracy===5).length:'—';
+
+    if(d.trackBreakdown?.length){
+      mkChart('c-qf-track',{type:'bar',data:{
+        labels:d.trackBreakdown.map(t=>t.track),
+        datasets:[
+          {label:'Question Relevance',data:d.trackBreakdown.map(t=>t.avgQuestionRelevance),backgroundColor:'#4F46E5',borderRadius:6},
+          {label:'Track Accuracy',data:d.trackBreakdown.map(t=>t.avgTrackAccuracy),backgroundColor:'#10B981',borderRadius:6}
+        ]
+      },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'rgba(0,0,0,.04)'},border:{display:false},ticks:{font:{size:11},max:5}}}}});
+    }
+
+    // Rating distribution chart
+    const dist = [0,0,0,0,0];
+    d.feedbacks.forEach(f=>{
+      dist[f.questionRelevance-1]++;
+      dist[f.trackAccuracy-1]++;
+    });
+    mkChart('c-qf-dist',{type:'bar',data:{
+      labels:['1 Star','2 Stars','3 Stars','4 Stars','5 Stars'],
+      datasets:[{label:'Count',data:dist,backgroundColor:COLORS, borderRadius:6}]
+    },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'rgba(0,0,0,.04)'},border:{display:false},ticks:{font:{size:11},precision:0}}}}});
+
+    const tbody=document.getElementById('qf-tbody');
+    if(d.feedbacks?.length){
+      tbody.innerHTML=d.feedbacks.map(f=>`
+        <tr>
+          <td><strong>${escHtml(f.userName)}</strong><br><span style="font-size:11px;color:var(--muted)">${escHtml(f.userEmail)}</span></td>
+          <td>${escHtml(f.track)}</td>
+          <td>${renderStars(f.questionRelevance)}</td>
+          <td>${renderStars(f.trackAccuracy)}</td>
+          <td style="max-width:200px;white-space:normal;font-size:12px;color:var(--muted)">${f.comment ? escHtml(f.comment) : '—'}</td>
+          <td style="font-size:11px;color:var(--muted);font-family:var(--mono)">${fmtDate(f.createdAt)}</td>
+        </tr>
+      `).join('');
+    } else {
+      tbody.innerHTML=`<tr><td colspan="6"><div class="empty"><p>No feedback yet</p></div></td></tr>`;
+    }
+  }catch(e){console.error(e);}
+}
+
+function escHtml(s){
+  const d=document.createElement('div');
+  d.textContent=s;
+  return d.innerHTML;
+}
+
+// ══════════════════════════════
+// PAGE ROUTER
+// ══════════════════════════════
+function loadPage(id){
+  switch(id){
+    case 'dashboard':  loadDashboard(); break;
+    case 'students':   loadStudentKPIs(); loadStudents(1); populateTrackFilter(); break;
+    case 'companies':  loadCompanies(1); break;
+    case 'interviews': loadInterviews(1); break;
+    case 'tracks':     loadTracks(); break;
+    case 'workhub':    loadWorkhub(1); break;
+    case 'cv':         loadCVAnalytics(); break;
+    case 'hiring':     loadHiring(); break;
+    case 'recs':       loadRecs(); break;
+    case 'quiz-feedback': loadQuizFeedback(); break;
+  }
+}
+
+// ══════════════════════════════
+// INIT
+// ══════════════════════════════
+(function init(){
+  renderNav();
+  if(adminToken){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    loadPage('dashboard');
+  }
+})();
+</script>
+</body>
+</html>

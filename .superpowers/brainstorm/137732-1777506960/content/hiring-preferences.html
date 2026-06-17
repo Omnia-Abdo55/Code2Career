@@ -1,0 +1,37 @@
+<h2>How should companies define their hiring preferences?</h2>
+<p class="subtitle">Skills matching needs a "company profile" signal — how do we get it?</p>
+
+<div class="options">
+  <div class="option" data-choice="company-profile" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Company profile form</h3>
+      <p>Companies fill out a "hiring preferences" form: preferred tracks, desired skills, company type/industry. Used for all skills-based matching</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="infer-from-hires" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Infer from hire history</h3>
+      <p>No extra form — system looks at what tracks/skills the company has hired in the past and recommends more of the same</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="job-description" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Per-search job description</h3>
+      <p>Company types a job description when searching for candidates. System matches skills from JD against candidate profiles</p>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:20px">
+  <h3>Trade-off summary</h3>
+  <ul style="font-size:13px;color:#888;line-height:1.9">
+    <li><b style="color:#fff">A (Profile)</b> — Most accurate, but requires companies to do extra setup. "Cold start" problem solved upfront</li>
+    <li><b style="color:#fff">B (Infer)</b> — Zero friction, but weak signal for new companies. Best with 3+ hire records</li>
+    <li><b style="color:#fff">C (JD)</b> — Most flexible for employers, but adds friction on every search. May be too verbose for browsing</li>
+  </ul>
+</div>

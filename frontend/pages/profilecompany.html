@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Profile - Code to Career</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .profile-hero {
+      padding: 6rem 0 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .profile-hero .orb-1 {
+      position: absolute; top: 0; right: 0;
+      width: 32rem; height: 32rem;
+      background: hsl(var(--primary) / 0.08);
+      border-radius: 50%; filter: blur(120px); pointer-events: none;
+    }
+    .profile-hero .orb-2 {
+      position: absolute; bottom: 0; left: 0;
+      width: 28rem; height: 28rem;
+      background: hsl(var(--accent) / 0.06);
+      border-radius: 50%; filter: blur(100px); pointer-events: none;
+    }
+
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+      padding-bottom: 4rem;
+    }
+    @media (max-width: 900px) {
+      .profile-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Sidebar */
+    .profile-sidebar {
+      position: sticky;
+      top: 5.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .avatar-card {
+      background: hsl(var(--card));
+      border: 1px solid hsl(var(--border));
+      border-radius: 1.25rem;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .avatar-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 80px;
+      background: var(--gradient-primary);
+      opacity: 0.12;
+    }
+
+    .avatar-ring {
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: var(--gradient-primary);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1rem;
+      box-shadow: 0 0 0 4px hsl(var(--card)), 0 0 0 6px hsl(var(--primary) / 0.3);
+    }
+    .avatar-initials {
+      font-family: var(--font-display);
+      font-size: 2rem; font-weight: 700;
+      color: hsl(var(--primary-foreground)); line-height: 1;
+    }
+
+    .profile-name {
+      font-family: var(--font-display);
+      font-size: 1.2rem; font-weight: 700;
+      color: hsl(var(--foreground)); margin-bottom: 0.3rem;
+    }
+    .profile-role {
+      font-size: 0.8rem;
+      color: hsl(var(--muted-foreground)); margin-bottom: 1.25rem;
+    }
+
+    .sidebar-links {
+      background: hsl(var(--card));
+      border: 1px solid hsl(var(--border));
+      border-radius: 1.25rem;
+      overflow: hidden;
+    }
+    .sidebar-link {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.85rem 1.25rem;
+      text-decoration: none;
+      color: hsl(var(--muted-foreground));
+      font-size: 0.875rem; font-weight: 500;
+      transition: all 0.2s;
+      border-bottom: 1px solid hsl(var(--border));
+    }
+    .sidebar-link:last-child { border-bottom: none; }
+    .sidebar-link:hover { background: hsl(var(--secondary)); color: hsl(var(--foreground)); }
+    .sidebar-link-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: hsl(var(--primary) / 0.1);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .sidebar-link-icon svg { color: hsl(var(--primary)); width: 0.9rem; height: 0.9rem; }
+
+    /* Main */
+    .profile-main { display: flex; flex-direction: column; gap: 1.25rem; }
+
+    .section-card {
+      background: hsl(var(--card));
+      border: 1px solid hsl(var(--border));
+      border-radius: 1.25rem; overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .section-card:hover { border-color: hsl(var(--primary) / 0.25); }
+
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 1.5rem;
+      border-bottom: 1px solid hsl(var(--border));
+    }
+    .section-header-left { display: flex; align-items: center; gap: 0.65rem; }
+    .section-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--gradient-primary);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .section-icon svg { color: hsl(var(--primary-foreground)); width: 0.9rem; height: 0.9rem; }
+    .section-title { font-family: var(--font-display); font-size: 0.95rem; font-weight: 600; color: hsl(var(--foreground)); }
+    .section-body { padding: 1.25rem 1.5rem; }
+
+    /* Fields */
+    .field-row {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1rem; margin-bottom: 1rem;
+    }
+    .field-row:last-child { margin-bottom: 0; }
+    .field-row.full { grid-template-columns: 1fr; }
+    .field-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .field-label {
+      font-size: 0.75rem; font-weight: 600;
+      color: hsl(var(--muted-foreground));
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .field-value {
+      font-size: 0.9rem; color: hsl(var(--foreground)); font-weight: 500;
+      padding: 0.6rem 0.85rem;
+      background: hsl(var(--secondary));
+      border-radius: calc(var(--radius) - 4px);
+      border: 1px solid hsl(var(--border));
+      min-height: 2.4rem; display: flex; align-items: center;
+    }
+    .field-value.empty { color: hsl(var(--muted-foreground)); font-style: italic; font-size: 0.8rem; }
+
+    .field-input {
+      padding: 0.6rem 0.85rem;
+      background: hsl(var(--background));
+      border: 1px solid hsl(var(--border));
+      border-radius: calc(var(--radius) - 4px);
+      color: hsl(var(--foreground)); font-size: 0.875rem; width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field-input:focus {
+      outline: none; border-color: hsl(var(--primary));
+      box-shadow: 0 0 0 2px hsl(var(--primary) / 0.15);
+    }
+    .field-input::placeholder { color: hsl(var(--muted-foreground)); }
+    .field-input:read-only { opacity: 0.5; cursor: not-allowed; }
+
+    /* Buttons */
+    .actions-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+    .btn-edit {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: calc(var(--radius) - 2px);
+      font-size: 0.85rem; font-weight: 500;
+      border: 1px solid hsl(var(--border));
+      background: transparent; color: hsl(var(--foreground));
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-edit:hover { background: hsl(var(--secondary)); border-color: hsl(var(--primary) / 0.4); }
+    .btn-edit svg { width: 0.9rem; height: 0.9rem; }
+
+    .btn-save {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: calc(var(--radius) - 2px);
+      font-size: 0.85rem; font-weight: 600; border: none;
+      background: var(--gradient-primary); color: hsl(var(--primary-foreground));
+      cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow-glow);
+    }
+    .btn-save:hover { transform: translateY(-1px); box-shadow: 0 0 30px hsl(187 80% 50% / 0.3); }
+    .btn-save:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-save svg { width: 0.9rem; height: 0.9rem; }
+
+    .btn-cancel {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: calc(var(--radius) - 2px);
+      font-size: 0.85rem; font-weight: 500;
+      border: 1px solid hsl(var(--border));
+      background: transparent; color: hsl(var(--muted-foreground));
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-cancel:hover { background: hsl(var(--secondary)); color: hsl(var(--foreground)); }
+    .btn-cancel svg { width: 0.9rem; height: 0.9rem; }
+
+    /* Info banner */
+    .info-banner {
+      display: flex; align-items: flex-start; gap: 0.75rem;
+      padding: 0.9rem 1.1rem;
+      background: hsl(var(--primary) / 0.08);
+      border: 1px solid hsl(var(--primary) / 0.2);
+      border-radius: 0.75rem;
+      font-size: 0.82rem; color: hsl(var(--muted-foreground)); line-height: 1.5;
+    }
+    .info-banner svg { color: hsl(var(--primary)); flex-shrink: 0; margin-top: 0.1rem; }
+
+    /* WorkHub candidates link card */
+    .wh-link-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.25rem;
+      background: hsl(var(--secondary));
+      border: 1px solid hsl(var(--border));
+      border-radius: 0.85rem;
+      text-decoration: none; transition: all 0.25s; color: hsl(var(--foreground));
+    }
+    .wh-link-card:hover {
+      border-color: hsl(var(--primary) / 0.5);
+      background: hsl(var(--primary) / 0.06);
+      transform: translateX(4px);
+    }
+    .wh-link-left { display: flex; align-items: center; gap: 0.85rem; }
+    .wh-link-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .wh-link-icon svg { width: 1.1rem; height: 1.1rem; }
+    .wh-link-title { font-weight: 600; font-size: 0.9rem; color: hsl(var(--foreground)); }
+    .wh-link-sub { font-size: 0.75rem; color: hsl(var(--muted-foreground)); margin-top: 0.1rem; }
+    .wh-link-arrow { color: hsl(var(--muted-foreground)); transition: transform 0.2s; }
+    .wh-link-card:hover .wh-link-arrow { transform: translateX(4px); color: hsl(var(--primary)); }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .animate-spin { animation: spin 0.8s linear infinite; }
+
+    /* ── Preferences Section ── */
+    .prefs-card {
+      background: hsl(var(--card));
+      border: 1px solid hsl(var(--border));
+      border-radius: 1.25rem;
+      overflow: hidden;
+    }
+    .prefs-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 1.5rem;
+      border-bottom: 1px solid hsl(var(--border));
+    }
+    .prefs-title {
+      font-family: var(--font-display); font-size: 0.95rem; font-weight: 600;
+      color: hsl(var(--foreground));
+    }
+    .prefs-body { padding: 1.25rem 1.5rem; }
+    .prefs-label {
+      font-size: 0.75rem; font-weight: 600;
+      color: hsl(var(--muted-foreground));
+      text-transform: uppercase; letter-spacing: 0.05em;
+      margin-bottom: 0.6rem; display: block;
+    }
+    .track-checkboxes {
+      display: flex; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .track-checkbox-item {
+      display: flex; align-items: center; gap: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      background: hsl(var(--secondary));
+      border: 1px solid hsl(var(--border));
+      border-radius: 999px;
+      font-size: 0.78rem; color: hsl(var(--foreground));
+      cursor: pointer; transition: all 0.2s;
+    }
+    .track-checkbox-item:hover { border-color: hsl(var(--primary) / 0.4); }
+    .track-checkbox-item input { display: none; }
+    .track-checkbox-item.selected {
+      background: hsl(var(--primary) / 0.15);
+      border-color: hsl(var(--primary) / 0.5);
+      color: hsl(var(--primary));
+    }
+    .skills-input-container {
+      display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+      min-height: 42px; padding: 0.5rem;
+      background: hsl(var(--background));
+      border: 1px solid hsl(var(--border));
+      border-radius: calc(var(--radius) - 4px);
+    }
+    .skill-tag {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.25rem 0.6rem;
+      background: hsl(var(--secondary));
+      border: 1px solid hsl(var(--border));
+      border-radius: 999px;
+      font-size: 0.75rem; color: hsl(var(--foreground));
+    }
+    .skill-tag-remove { cursor: pointer; color: hsl(var(--muted-foreground)); font-size: 0.9rem; line-height: 1; }
+    .skill-tag-remove:hover { color: hsl(var(--destructive)); }
+    .skill-text-input {
+      background: transparent; border: none; outline: none;
+      color: hsl(var(--foreground)); font-size: 0.8rem; min-width: 120px; flex: 1;
+    }
+    .skill-text-input::placeholder { color: hsl(var(--muted-foreground)); }
+    .industry-select {
+      width: 100%; padding: 0.6rem 0.85rem;
+      background: hsl(var(--background));
+      border: 1px solid hsl(var(--border));
+      border-radius: calc(var(--radius) - 4px);
+      color: hsl(var(--foreground)); font-size: 0.875rem;
+    }
+    .industry-select:focus { outline: none; border-color: hsl(var(--primary)); }
+    .industry-select option { background: hsl(var(--card)); }
+    .prefs-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
+  </style>
+</head>
+<body class="min-h-screen bg-background">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-content">
+        <a href="../index.html" class="flex items-center gap-2" style="text-decoration: none;">
+          <div class="p-2 rounded-lg bg-gradient-primary">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: hsl(var(--primary-foreground));">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+            </svg>
+          </div>
+          <span class="font-display font-bold text-xl text-foreground">Code to Career</span>
+        </a>
+        <div class="navbar-links">
+          <a href="company-home.html" class="navbar-link">WorkHub</a>
+          <a href="candidates.html" class="navbar-link">Candidates</a>
+          <a href="profilecompany.html" class="navbar-link active">Company Profile</a>
+          <a href="about.html" class="navbar-link">About</a>
+        </div>
+        <div class="navbar-user" style="display: flex; align-items: center; gap: 0.75rem;">
+          <div class="dropdown">
+            <button class="btn btn-ghost dropdown-btn">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+              </svg>
+              <span class="user-name">Account</span>
+            </button>
+            <div class="dropdown-menu">
+              <a href="profilecompany.html" class="dropdown-item active">My Profile</a>
+              <div style="height:1px;background:hsl(var(--border));margin:0.5rem 0;"></div>
+              <a href="#" class="dropdown-item" id="signOutBtn" style="color:hsl(var(--destructive));">Sign Out</a>
+            </div>
+          </div>
+        </div>
+        <button class="mobile-menu-btn">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="profile-hero">
+    <div class="orb-1"></div>
+    <div class="orb-2"></div>
+    <div class="container px-4 relative" style="z-index:1;">
+      <a href="company-home.html" class="inline-flex items-center gap-2 mb-3 text-sm font-medium transition-colors"
+        style="color:hsl(var(--muted-foreground));text-decoration:none;margin-top: 1rem;"
+        onmouseover="this.style.color='hsl(var(--primary))'"
+        onmouseout="this.style.color='hsl(var(--muted-foreground))'">
+        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Back to Dashboard
+      </a>
+
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-glass border mb-4" style="border-color:hsl(var(--border)/0.5);">
+        <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+        </svg>
+        <span class="text-sm text-muted-foreground">Company Profile</span>
+      </div>
+
+      <h1 class="text-4xl font-display font-bold mb-2">
+        Your <span class="text-gradient">Company</span>
+      </h1>
+      <p class="text-muted-foreground" style="font-size:1rem;">
+        Manage your company info and find the best tech talent on WorkHub.
+      </p>
+    </div>
+  </section>
+
+  <!-- MAIN LAYOUT -->
+  <div class="container px-4">
+    <div class="profile-layout">
+
+      <!-- SIDEBAR -->
+      <aside class="profile-sidebar">
+        <div class="avatar-card">
+          <div class="avatar-ring">
+            <span class="avatar-initials" id="avatar-initials">CO</span>
+          </div>
+          <div class="profile-name" id="sidebar-name">Company</div>
+          <div class="profile-role" id="sidebar-role">Company Profile</div>
+        </div>
+
+        <div class="sidebar-links">
+          <a href="candidates.html" class="sidebar-link">
+            <div class="sidebar-link-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+            </div>
+            <span>Browse Candidates</span>
+            <svg style="margin-left:auto;width:0.9rem;height:0.9rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </a>
+          <a href="company-home.html" class="sidebar-link">
+            <div class="sidebar-link-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+              </svg>
+            </div>
+            <span>Dashboard</span>
+            <svg style="margin-left:auto;width:0.9rem;height:0.9rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </a>
+          <a href="about.html" class="sidebar-link">
+            <div class="sidebar-link-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <span>About</span>
+            <svg style="margin-left:auto;width:0.9rem;height:0.9rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </a>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <div class="profile-main">
+
+        <!-- Info banner (edit mode) -->
+        <div id="info-banner" style="display:none;">
+          <div class="info-banner">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Make sure your company info is accurate — candidates will see this when you connect with them on WorkHub.
+          </div>
+        </div>
+
+        <!-- Company Info Card -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-header-left">
+              <div class="section-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                </svg>
+              </div>
+              <span class="section-title">Company Information</span>
+            </div>
+            <div id="btn-view-mode" class="actions-row">
+              <button class="btn-edit" onclick="startEditing()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+                Edit Profile
+              </button>
+            </div>
+            <div id="btn-edit-mode" class="actions-row" style="display:none;">
+              <button class="btn-save" onclick="saveProfile()" id="save-btn">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                Save
+              </button>
+              <button class="btn-cancel" onclick="cancelEditing()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+                Cancel
+              </button>
+            </div>
+          </div>
+          <div class="section-body">
+            <div id="profile-fields-container"></div>
+          </div>
+        </div>
+
+        <!-- WorkHub Quick Access -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-header-left">
+              <div class="section-icon" style="background: linear-gradient(135deg, hsl(280 70% 60%), hsl(320 70% 55%));">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <span class="section-title">WorkHub</span>
+            </div>
+          </div>
+          <div class="section-body" style="display:flex;flex-direction:column;gap:0.75rem;">
+
+            <a href="candidates.html" class="wh-link-card">
+              <div class="wh-link-left">
+                <div class="wh-link-icon" style="background:hsl(var(--primary)/0.12);">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:hsl(var(--primary));">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="wh-link-title">Browse Candidates</div>
+                  <div class="wh-link-sub">Discover pre-vetted tech talent ready to hire</div>
+                </div>
+              </div>
+              <svg class="wh-link-arrow" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </a>
+
+            <a href="company-home.html" class="wh-link-card">
+              <div class="wh-link-left">
+                <div class="wh-link-icon" style="background:hsl(280 70% 60% / 0.12);">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:hsl(280 70% 60%);">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="wh-link-title">Recruitment Dashboard</div>
+                  <div class="wh-link-sub">View stats, open positions & hiring activity</div>
+                </div>
+              </div>
+              <svg class="wh-link-arrow" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </a>
+
+          </div>
+        </div>
+
+        <!-- Hiring Preferences -->
+        <div class="section-card" id="preferences-section">
+          <div class="section-header">
+            <div class="section-header-left">
+              <div class="section-icon" style="background: linear-gradient(135deg, hsl(142 70% 45%), hsl(162 70% 40%));">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+              </div>
+              <span class="section-title">Hiring Preferences</span>
+            </div>
+            <button class="btn-edit" id="prefs-edit-btn" onclick="startEditingPrefs()">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+              </svg>
+              Edit
+            </button>
+          </div>
+          <div class="section-body">
+            <p style="font-size:0.82rem;color:hsl(var(--muted-foreground));margin-bottom:1.25rem;">
+              Set the tracks and skills you're looking for so we can recommend the best candidates for you.
+            </p>
+
+            <!-- Preferred Tracks -->
+            <div style="margin-bottom:1.25rem;">
+              <span class="prefs-label">Preferred Tracks</span>
+              <div class="track-checkboxes" id="trackCheckboxes"></div>
+            </div>
+
+            <!-- Preferred Skills -->
+            <div style="margin-bottom:1.25rem;">
+              <span class="prefs-label">Preferred Skills</span>
+              <div class="skills-input-container" id="skillsInput">
+                <input type="text" class="skill-text-input" id="skillInput" placeholder="Type a skill and press Enter">
+              </div>
+            </div>
+
+            <!-- Industry -->
+            <div>
+              <span class="prefs-label">Industry</span>
+              <select class="industry-select" id="industrySelect">
+                <option value="">Select industry</option>
+                <option value="Technology">Technology</option>
+                <option value="Finance">Finance</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Education">Education</option>
+                <option value="Retail">Retail</option>
+                <option value="Media">Media</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="prefs-actions" id="prefsActions" style="display:none;">
+              <button class="btn-save" onclick="savePreferences()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                Save Preferences
+              </button>
+              <button class="btn-cancel" onclick="cancelEditingPrefs()">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end profile-main -->
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-border bg-card" style="opacity:0.5;">
+    <div class="container px-4 py-12">
+      <div class="text-center text-muted-foreground text-sm">
+        <p>© 2024 Code to Career. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/script.js"></script>
+  <script>
+    let isEditing = false;
+    let originalData = {};
+
+    const FIELDS = [
+      { key: 'companyName',    label: 'Company Name',    placeholder: 'Your Company Inc.',        half: true },
+      { key: 'email',          label: 'Business Email',  placeholder: 'contact@company.com',      half: true, readonly: true },
+      { key: 'businessType',   label: 'Business Type',   placeholder: 'e.g. Startup, Enterprise', half: true },
+      { key: 'industryType',   label: 'Industry',        placeholder: 'e.g. Software & IT',       half: true },
+      { key: 'companySize',    label: 'Company Size',    placeholder: 'e.g. 50-200 employees',    half: true },
+      { key: 'website',        label: 'Website (Optional)', placeholder: 'https://company.com',   half: true },
+      { key: 'location',       label: 'Location',        placeholder: 'City, Country',            half: true },
+      { key: 'contactPerson',  label: 'Full Name',       placeholder: 'Jane Smith',               half: true },
+      { key: 'phone',          label: 'Phone Number',    placeholder: '+1 (555) 000-0000',        half: true },
+    ];
+
+    function loadProfile() {
+      const profile = auth.profile || {};
+      const user    = auth.user    || {};
+
+      originalData = {
+        companyName:   profile.companyName   || '',
+        email:         profile.email         || user.email || '',
+        businessType:  profile.businessType  || '',
+        industryType:  profile.industryType  || '',
+        companySize:   profile.companySize   || '',
+        website:       profile.website       || '',
+        location:      profile.location      || '',
+        contactPerson: profile.contactPerson || '',
+        phone:         profile.phone         || '',
+      };
+
+      updateSidebar();
+      renderFields();
+    }
+
+    function updateSidebar() {
+      const name = originalData.companyName || 'Company';
+      const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'CO';
+      const role = [originalData.industryType, originalData.companySize].filter(Boolean).join(' · ') || 'Company Profile';
+
+      document.getElementById('avatar-initials').textContent = initials;
+      document.getElementById('sidebar-name').textContent    = name;
+      document.getElementById('sidebar-role').textContent    = role;
+      const un = document.querySelector('.user-name');
+      if (un) un.textContent = name;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    const AVAILABLE_TRACKS = [
+      'Software Engineering', 'DevOps', 'Cybersecurity', 'AI/ML',
+      'Data Science & Analytics', 'Cloud Infrastructure', 'Mobile App Development',
+      'Product Management', 'Quality Assurance', 'Data Engineering'
+    ];
+
+    let prefsCurrentSkills = [];
+    let prefsOriginalSkills = [];
+    let prefsIsEditing = false;
+
+    async function loadPreferences() {
+      try {
+        const data = await window.getPreferences();
+        if (data.notSet) {
+          prefsCurrentSkills = [];
+          renderTrackCheckboxes();
+          renderSkills();
+          return;
+        }
+        const prefs = data.preferences;
+        if (prefs.preferredSkills) prefsCurrentSkills = prefs.preferredSkills;
+        prefsOriginalSkills = prefsCurrentSkills.length > 0 ? [...prefsCurrentSkills] : [];
+        if (prefs.industry) document.getElementById('industrySelect').value = prefs.industry;
+        renderTrackCheckboxes(prefs.preferredTracks || []);
+        renderSkills();
+      } catch (e) {
+        console.error('Failed to load preferences', e);
+      }
+    }
+
+    function renderTrackCheckboxes(selectedTracks = []) {
+      const container = document.getElementById('trackCheckboxes');
+      if (!container) return;
+      const selectedSet = new Set(selectedTracks.map(t => t.toLowerCase()));
+      container.innerHTML = AVAILABLE_TRACKS.map(track => {
+        const isSelected = selectedSet.has(track.toLowerCase());
+        return `<label class="track-checkbox-item ${isSelected ? 'selected' : ''}" data-track="${escapeHtml(track)}">
+          <input type="checkbox" name="track" value="${escapeHtml(track)}" ${isSelected ? 'checked' : ''}>
+          ${escapeHtml(track)}
+        </label>`;
+      }).join('');
+
+      // Use event delegation instead of onclick to avoid double-fire
+      container.querySelectorAll('.track-checkbox-item').forEach(label => {
+        label.addEventListener('click', (e) => {
+          // Allow native checkbox toggle, just sync the .selected class
+          const input = label.querySelector('input');
+          label.classList.toggle('selected', input.checked);
+        });
+      });
+    }
+
+    function renderSkills() {
+      const container = document.getElementById('skillsInput');
+      if (!container) return;
+      const input = document.getElementById('skillInput');
+      const html = prefsCurrentSkills.map(skill => `<span class="skill-tag">${escapeHtml(skill)}<span class="skill-tag-remove" onclick="removeSkill('${escapeHtml(skill).replace(/'/g, "\\'")}')">×</span></span>`).join('');
+      container.innerHTML = html + `<input type="text" class="skill-text-input" id="skillInput" placeholder="Type a skill and press Enter">`;
+      document.getElementById('skillInput').addEventListener('keydown', handleSkillInput);
+    }
+
+    function handleSkillInput(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const val = e.target.value.trim();
+        if (val && !prefsCurrentSkills.map(s => s.toLowerCase()).includes(val.toLowerCase())) {
+          prefsCurrentSkills.push(val);
+          renderSkills();
+        }
+        e.target.value = '';
+      }
+    }
+
+    function removeSkill(skill) {
+      prefsCurrentSkills = prefsCurrentSkills.filter(s => s !== skill);
+      renderSkills();
+    }
+
+    function startEditingPrefs() {
+      prefsIsEditing = true;
+      document.getElementById('prefsActions').style.display = 'flex';
+      document.getElementById('prefs-edit-btn').style.display = 'none';
+    }
+
+    function cancelEditingPrefs() {
+      prefsIsEditing = false;
+      prefsCurrentSkills = [...prefsOriginalSkills];
+      document.getElementById('prefsActions').style.display = 'none';
+      document.getElementById('prefs-edit-btn').style.display = 'flex';
+      renderTrackCheckboxes(prefsOriginalSkills.map(t => t));
+      renderSkills();
+    }
+
+    async function savePreferences() {
+      const selectedTracks = [...document.querySelectorAll('input[name="track"]:checked')].map(cb => cb.value);
+      const industry = document.getElementById('industrySelect').value;
+      try {
+        const data = await window.setPreferences(selectedTracks, prefsCurrentSkills, industry);
+        prefsOriginalSkills = [...prefsCurrentSkills];
+        prefsIsEditing = false;
+        document.getElementById('prefsActions').style.display = 'none';
+        document.getElementById('prefs-edit-btn').style.display = 'flex';
+        toast.show('Preferences saved!', 'success');
+      } catch (e) {
+        toast.show('Failed to save preferences', 'error');
+      }
+    }
+
+    function checkPrefsParam() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('prefs') === '1') {
+        setTimeout(() => startEditingPrefs(), 300);
+      }
+    }
+
+    function renderFields() {
+      const container = document.getElementById('profile-fields-container');
+      let html = '';
+      for (let i = 0; i < FIELDS.length; i += 2) {
+        const f1 = FIELDS[i];
+        const f2 = FIELDS[i + 1];
+        html += `<div class="field-row">`;
+        html += renderField(f1);
+        if (f2) html += renderField(f2);
+        html += `</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderField(f) {
+      const val = originalData[f.key] || '';
+      if (isEditing && !f.readonly) {
+        return `
+          <div class="field-group">
+            <label class="field-label">${f.label}</label>
+            <input class="field-input" id="field-${f.key}" type="text"
+              value="${val}" placeholder="${f.placeholder}">
+          </div>`;
+      } else {
+        const display = val || 'Not set';
+        const isEmpty = !val;
+        return `
+          <div class="field-group">
+            <label class="field-label">${f.label}</label>
+            <div class="field-value ${isEmpty ? 'empty' : ''}">${display}</div>
+          </div>`;
+      }
+    }
+
+    function startEditing() {
+      isEditing = true;
+      document.getElementById('btn-view-mode').style.display = 'none';
+      document.getElementById('btn-edit-mode').style.display = 'flex';
+      document.getElementById('info-banner').style.display   = 'block';
+      renderFields();
+    }
+
+    function cancelEditing() {
+      isEditing = false;
+      document.getElementById('btn-view-mode').style.display = 'flex';
+      document.getElementById('btn-edit-mode').style.display = 'none';
+      document.getElementById('info-banner').style.display   = 'none';
+      loadProfile();
+    }
+
+    function saveProfile() {
+      const btn = document.getElementById('save-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<svg class="animate-spin" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Saving…`;
+
+      const formData = {};
+      FIELDS.forEach(f => {
+        if (!f.readonly) {
+          const el = document.getElementById('field-' + f.key);
+          if (el) formData[f.key] = el.value.trim() || null;
+        }
+      });
+
+      const doSave = () => {
+        if (auth.profile) {
+          Object.assign(auth.profile, formData);
+          localStorage.setItem('profile', JSON.stringify(auth.profile));
+        }
+        Object.assign(originalData, formData);
+
+        isEditing = false;
+        document.getElementById('btn-view-mode').style.display = 'flex';
+        document.getElementById('btn-edit-mode').style.display = 'none';
+        document.getElementById('info-banner').style.display   = 'none';
+
+        updateSidebar();
+        renderFields();
+
+        btn.disabled = false;
+        btn.innerHTML = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Save`;
+
+        toast.show('Company profile updated successfully!', 'success');
+      };
+
+      // Save to backend
+      if (auth.token) {
+        fetch(`${API_BASE_URL}/api/company/profile`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${auth.token}`
+          },
+          body: JSON.stringify(formData)
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.profile) {
+            auth.profile = data.profile;
+            localStorage.setItem('profile', JSON.stringify(data.profile));
+          }
+          doSave();
+        })
+        .catch(() => {
+          doSave();
+        });
+      } else {
+        doSave();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      loadProfile();
+      await loadPreferences();
+      checkPrefsParam();
+    });
+  </script>
+</body>
+</html>

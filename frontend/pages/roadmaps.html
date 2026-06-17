@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career Roadmaps - Code to Career</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* --- Layout & State Management --- */
+    #tracks-view,
+    #track-detail-view {
+      transition: opacity 0.3s ease;
+    }
+
+    .hidden {
+      display: none !important;
+      opacity: 0;
+    }
+
+    /* --- Career Cards (Gallery View) --- */
+    .career-card-v2 {
+      position: relative;
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      height: 100%;
+      margin-bottom: 1.5rem;
+    }
+
+    .career-card-v2:hover {
+      transform: translateY(-8px);
+      background: rgba(30, 41, 59, 0.8);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .career-icon-container {
+      width: 80px;
+      height: 80px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      font-size: 2.5rem;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    /* --- Timeline (Dashboard View) --- */
+    .timeline-container {
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .timeline-container::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 1rem;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, hsl(var(--primary)) 0%, transparent 100%);
+      opacity: 0.3;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 3rem;
+    }
+
+    .timeline-marker {
+      position: absolute;
+      left: -2rem;
+      top: 0;
+      width: 2rem;
+      /* Matches padding-left of container */
+      display: flex;
+      justify-content: center;
+    }
+
+    .timeline-dot {
+      width: 12px;
+      height: 12px;
+      background: hsl(var(--primary));
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+      margin-top: 0.5rem;
+    }
+
+    /* --- Course Card --- */
+    .course-card {
+      background: hsl(var(--card));
+      border: 1px solid hsl(var(--border));
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .course-card:hover {
+      border-color: hsl(var(--primary));
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .course-header {
+      padding: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .course-header:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .course-content {
+      border-top: 1px solid hsl(var(--border));
+      background: rgba(0, 0, 0, 0.2);
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+    }
+
+    .course-content.open {
+      max-height: 1000px;
+      /* Arbitrary large height */
+      transition: max-height 0.5s ease-in;
+    }
+
+    /* --- Lectures List --- */
+    .lecture-row {
+      display: flex;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .lecture-row:last-child {
+      border-bottom: none;
+    }
+
+    .lecture-row:hover {
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .lecture-row:hover .play-icon {
+      transform: scale(1.1);
+      color: hsl(var(--primary));
+    }
+
+    .play-icon {
+      margin-right: 1rem;
+      color: hsl(var(--muted-foreground));
+      transition: all 0.2s;
+    }
+
+    /* --- Modal --- */
+    .lecture-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      padding: 2rem;
+      overflow-y: auto;
+    }
+
+    .lecture-modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal-content {
+      background: hsl(var(--card));
+      width: 100%;
+      max-width: 900px;
+      border-radius: 16px;
+      border: 1px solid hsl(var(--border));
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      animation: slideUp 0.3s ease;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      padding: 2rem;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-background">
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-content">
+        <a href="../index.html" class="flex items-center gap-2" style="text-decoration: none;">
+          <div class="p-2 rounded-lg bg-gradient-primary">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+              style="color: hsl(var(--primary-foreground));">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+            </svg>
+          </div>
+          <span class="font-display font-bold text-xl text-foreground">Code to Career</span>
+        </a>
+        <div class="navbar-links">
+          
+          <a href="student-home.html" class="navbar-link">Home</a>
+          <a href="quiz.html" class="navbar-link">Interest Quiz</a>
+          <a href="roadmaps.html" class="navbar-link active">Roadmaps</a>
+          <a href="interview.html" class="navbar-link">Interview Simulation</a>
+          <a href="profile.html" class="navbar-link">Career Profile</a>
+          <a href="cv-portfolio.html" class="navbar-link">CV & Portfolio</a>
+        </div>
+
+        <!-- Auth Buttons (Populated by script.js) -->
+        <div class="navbar-user" style="display: none;">
+          <div class="dropdown">
+            <button class="btn btn-ghost dropdown-btn">
+              <span class="user-name">Account</span>
+            </button>
+            <div class="dropdown-menu">
+              <a href="profile.html" class="dropdown-item">My Profile</a>
+              <a href="#" class="dropdown-item" id="signOutBtn">Sign Out</a>
+            </div>
+          </div>
+        </div>
+        <div class="navbar-guest" style="display: none;">
+          <a href="../login.html" class="btn btn-ghost">Sign In</a>
+          <a href="../signup.html" class="btn btn-primary">Get Started</a>
+        </div>
+
+        <button class="mobile-menu-btn">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- BACKGROUND BLOBS -->
+  <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+    <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/20 rounded-full blur-[120px]"></div>
+    <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-500/10 rounded-full blur-[120px]"></div>
+  </div>
+
+  <!-- VIEW 1: TRACKS GALLERY -->
+  <main id="tracks-view" class="pt-24 pb-12">
+    <div class="container px-4">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <h1 class="text-4xl md:text-5xl font-display font-bold mb-6">
+          Choose Your <span class="text-gradient">Career Path</span>
+        </h1>
+        <p class="text-xl text-muted-foreground">
+          Select a track to view its comprehensive learning roadmap, curated resources, and AI-generated lectures.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-2 gap-8 max-w-5xl mx-auto" id="tracks-grid">
+        <!-- Tracks will be injected here -->
+        <div class="col-span-full text-center py-12">
+          <div class="animate-spin w-12 h-12 border-4 border-primary border-t-transparent rounded-full mx-auto"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: TRACK DETAIL DASHBOARD -->
+  <main id="track-detail-view" class="pt-24 pb-12 hidden">
+    <div class="container px-4">
+
+      <a href="roadmaps.html" class="inline-flex items-center gap-2 mb-6 text-sm font-medium transition-colors" style="color: hsl(var(--muted-foreground)); text-decoration: none;" onmouseover="this.style.color='hsl(var(--primary))'" onmouseout="this.style.color='hsl(var(--muted-foreground))'">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back to All Tracks
+      </a>
+
+      <!-- HERO SECTION -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+        <div class="lg:col-span-2">
+          <h1 class="text-4xl md:text-5xl font-display font-bold mb-4" id="detail-title">Loading...</h1>
+          <p class="text-lg text-muted-foreground leading-relaxed" id="detail-description">
+            Loading track description...
+          </p>
+          <div class="flex gap-4 mt-6">
+            <span class="px-4 py-2 rounded-full bg-primary/10 text-primary font-medium text-sm" id="detail-duration">
+              ⏱️ Duration
+            </span>
+            <span class="px-4 py-2 rounded-full bg-green-500/10 text-green-400 font-medium text-sm" id="detail-level">
+              📊 Level
+            </span>
+          </div>
+        </div>
+        <div class="card card-glass p-6 flex flex-col justify-center">
+          <div class="grid grid-cols-2 gap-4 text-center">
+            <div class="p-4 rounded-lg bg-white/5">
+              <div class="text-2xl font-bold text-white mb-1" id="detail-salary">-</div>
+              <div class="text-xs text-muted-foreground uppercase tracking-wider">Avg Salary</div>
+            </div>
+            <div class="p-4 rounded-lg bg-white/5">
+              <div class="text-2xl font-bold text-green-400 mb-1" id="detail-demand">-</div>
+              <div class="text-xs text-muted-foreground uppercase tracking-wider">Demand</div>
+            </div>
+          </div>
+          <a href="interview.html" class="btn btn-hero w-full mt-6 justify-center">
+            Practice Interview
+          </a>
+        </div>
+      </div>
+
+      <!-- MAIN CONTENT GRID -->
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+
+        <!-- RIGHT SIDEBAR (Moved to left on mobile, right on desktop) -->
+        <div class="lg:col-span-1 order-1 lg:order-2 space-y-6">
+          <div class="card card-glass p-6 sticky top-24">
+            <h3 class="font-bold text-lg mb-4">Skills You'll Gain</h3>
+            <div class="flex flex-wrap gap-2" id="detail-skills">
+              <!-- Skills injected here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- LEFT TIMELINE -->
+        <div class="lg:col-span-3 order-2 lg:order-1">
+          <h2 class="text-2xl font-display font-bold mb-8">Learning Roadmap</h2>
+          <div class="timeline-container" id="courses-timeline">
+            <!-- Courses injected here -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- LECTURE MODAL -->
+  <div id="lecture-modal" class="lecture-modal">
+    <div class="modal-content">
+      <div class="flex justify-between items-center p-6 border-b border-border bg-card sticky top-0 z-10">
+        <div>
+          <div class="text-sm text-muted-foreground" id="modal-breadcrumb">Module 1 • Lecture 2</div>
+          <h2 class="text-xl font-bold" id="modal-title">Lecture Title</h2>
+        </div>
+        <button onclick="closeLectureModal()" class="p-2 hover:bg-white/10 rounded-full transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body">
+        <!-- Content injected here -->
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-border bg-card/50 mt-12">
+    <div class="container px-4 py-8 text-center text-muted-foreground text-sm">
+      <p>© 2024 Code to Career. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="../js/script.js"></script>
+  <script src="../js/roadmaps.js"></script>
+</body>
+
+</html>

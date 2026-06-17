@@ -1,0 +1,37 @@
+### Health Check
+GET http://localhost:5000/api/health
+
+### Signup Student
+POST http://localhost:5000/api/auth/signup
+Content-Type: application/json
+
+{
+    "email": "student@test.com",
+    "password": "123456",
+    "accountType": "student",
+    "fullName": "Test Student",
+    "university": "Cairo University",
+    "major": "Computer Science",
+    "graduationYear": 2025,
+    "aboutYou": "I love building websites and mobile apps"
+}
+
+### Login
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "student@test.com",
+    "password": "123456"
+}
+
+### Get Quiz (put your token here)
+GET http://localhost:5000/api/quiz
+Authorization: Bearer YOUR_TOKEN_HERE
+
+### Get All Tracks
+GET http://localhost:5000/api/tracks
+
+### Get Profile
+GET http://localhost:5000/api/profile
+Authorization: Bearer YOUR_TOKEN_HERE

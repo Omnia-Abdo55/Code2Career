@@ -1,0 +1,45 @@
+<h2>How should matching work?</h2>
+<p class="subtitle">Three signals for recommendation — how much should each one count?</p>
+
+<div class="options" data-multiselect>
+  <div class="option" data-choice="hybrid-equal" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Equal weight (33% each)</h3>
+      <p>Your hires + Similar companies' hires + Skills match each contribute equally to the final score</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="hire-centric" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Hire-centric (60% your hires, 40% similar companies)</h3>
+      <p>Your own hiring history is the strongest signal. Skills match used as a tiebreaker only</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="skills-first" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Skills-first (70% skills, 30% social)</h3>
+      <p>Candidate skills matching your job description / company type is primary. Hire history softens the result</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="company-centric" onclick="toggleSelect(this)">
+    <div class="letter">D</div>
+    <div class="content">
+      <h3>Company-centric (70% similar companies, 30% your hires)</h3>
+      <p>What similar companies have hired matters most. Your own hires used as secondary evidence</p>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:20px">
+  <h3>Quick explanation of each signal</h3>
+  <ul style="font-size:13px;color:#888;line-height:1.9">
+    <li><b style="color:#fff">Your hires</b> — candidates similar to people you have already hired on the platform</li>
+    <li><b style="color:#fff">Similar companies' hires</b> — candidates hired by companies with similar hiring patterns to yours (same tracks, similar size, etc.)</li>
+    <li><b style="color:#fff">Skills match</b> — overlap between candidate's skills and your company's stated needs / common hires</li>
+  </ul>
+</div>

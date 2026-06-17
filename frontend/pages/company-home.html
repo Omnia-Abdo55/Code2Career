@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Home - Code to Career</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body class="min-h-screen bg-background">
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-content">
+        <a href="../index.html" class="flex items-center gap-2" style="text-decoration: none;">
+          <div class="p-2 rounded-lg bg-gradient-primary">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+              style="color: hsl(var(--primary-foreground));">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+            </svg>
+          </div>
+          <span class="font-display font-bold text-xl text-foreground">Code to Career</span>
+        </a>
+        <div class="navbar-links">
+          <a href="candidates.html" class="navbar-link">Candidates</a>
+          <a href="profilecompany.html" class="navbar-link">Company Profile</a>
+          <a href="about.html" class="navbar-link">About</a>
+        </div>
+        <div class="navbar-user" style="display: flex; align-items: center; gap: 0.75rem;">
+          <div class="dropdown">
+            <button class="btn btn-ghost dropdown-btn">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+              </svg>
+              <span class="user-name">Account</span>
+            </button>
+            <div class="dropdown-menu">
+              <a href="profilecompany.html" class="dropdown-item">My Profile</a>
+              <div style="height: 1px; background: hsl(var(--border)); margin: 0.5rem 0;"></div>
+              <a href="#" class="dropdown-item" id="signOutBtn" style="color: hsl(var(--destructive));">Sign Out</a>
+            </div>
+          </div>
+        </div>
+        <button class="mobile-menu-btn">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="pt-24 pb-12 relative overflow-hidden">
+    <div class="absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-[120px]"></div>
+    <div class="absolute bottom-0 left-0 w-96 h-96 bg-primary/10 rounded-full blur-[120px]"></div>
+
+    <div class="container px-4 relative z-10">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-glass border border-border/50 mb-6">
+          <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+            </path>
+          </svg>
+          <span class="text-sm text-muted-foreground">Company Dashboard</span>
+        </div>
+
+        <h1 class="text-4xl md:text-5xl font-display font-bold mb-4">
+          Find <span class="text-gradient">Pre-Vetted</span> Tech Talent
+        </h1>
+
+        <p class="text-xl text-muted-foreground mb-8">
+          Access a pool of motivated IT students who have proven their skills through our assessment platform.
+        </p>
+
+        <div class="flex gap-4">
+          <!-- ✅ يروح لصفحة WorkHub الجديدة -->
+          <a href="candidates.html" class="btn btn-hero btn-lg">
+            Browse Candidates
+            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-8">
+    <div class="container px-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card card-glass">
+          <div class="p-6 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                style="color: hsl(var(--primary-foreground));">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                </path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm text-muted-foreground">Active Candidates</p>
+              <div class="flex items-baseline gap-2">
+                <p class="text-2xl font-display font-bold" id="stat-candidates">—</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-glass">
+          <div class="p-6 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                style="color: hsl(var(--primary-foreground));">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm text-muted-foreground">My Hires</p>
+              <div class="flex items-baseline gap-2">
+                <p class="text-2xl font-display font-bold" id="stat-hires">—</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-glass">
+          <div class="p-6 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                style="color: hsl(var(--primary-foreground));">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z">
+                </path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm text-muted-foreground">Connected</p>
+              <div class="flex items-baseline gap-2">
+                <p class="text-2xl font-display font-bold" id="stat-connected">—</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12">
+    <div class="container px-4">
+      <h2 class="text-2xl font-display font-bold mb-8">Recruitment Tools</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- ✅ يروح لصفحة WorkHub الجديدة -->
+        <a href="candidates.html" class="card card-interactive">
+          <div class="p-6">
+            <div class="flex items-start justify-between">
+              <div class="w-14 h-14 rounded-xl"
+                style="background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%); display: flex; align-items: center; justify-content: center;">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                  style="color: #fff;">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+              </div>
+              <svg class="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+              </svg>
+            </div>
+            <h3 class="text-xl font-display font-semibold mt-4 mb-2">WorkHub</h3>
+            <p class="text-muted-foreground">Browse verified candidates who passed our interview simulations</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12">
+    <div class="container px-4">
+      <div class="card card-gradient p-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div>
+            <h2 class="text-2xl md:text-3xl font-display font-bold mb-4">
+              Why Hire Through Code to Career?
+            </h2>
+            <ul class="space-y-3">
+              <li class="flex items-center gap-3">
+                <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="text-muted-foreground">Pre-assessed candidates with verified skills</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="text-muted-foreground">View complete learning journey and progress</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="text-muted-foreground">Direct access to portfolios and projects</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="text-muted-foreground">Interview scores and readiness indicators</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="text-muted-foreground">Connect directly with motivated students</span>
+              </li>
+            </ul>
+          </div>
+          <div class="flex justify-center">
+            <div class="relative">
+              <div class="w-48 h-48 rounded-full bg-gradient-primary opacity-20 absolute inset-0 blur-3xl"></div>
+              <div class="relative grid grid-cols-2 gap-4">
+                <div class="card card-glass p-4 text-center">
+                  <svg class="w-8 h-8 mx-auto text-primary mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z">
+                    </path>
+                  </svg>
+                  <p class="text-2xl font-display font-bold">95%</p>
+                  <p class="text-xs text-muted-foreground">Hire Success</p>
+                </div>
+                <div class="card card-glass p-4 text-center">
+                  <svg class="w-8 h-8 mx-auto text-accent mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                  </svg>
+                  <p class="text-2xl font-display font-bold">3x</p>
+                  <p class="text-xs text-muted-foreground">Faster Hiring</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t border-border bg-card" style="opacity: 0.5;">
+    <div class="container px-4 py-12">
+      <div class="text-center text-muted-foreground text-sm">
+        <p>© 2024 Code to Career. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/script.js"></script>
+  <script>
+    if (auth.profile && auth.profile.company_name) {
+      document.querySelector('.user-name').textContent = auth.profile.company_name;
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!auth.token) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/company/dashboard`, {
+          headers: { 'Authorization': `Bearer ${auth.token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const s = data.stats || {};
+          document.getElementById('stat-candidates').textContent = s.totalCandidates?.toLocaleString() || '0';
+          document.getElementById('stat-hires').textContent = s.hiredCount || '0';
+          document.getElementById('stat-connected').textContent = s.connectedCount || '0';
+        }
+      } catch (e) {
+        console.log('Could not load dashboard stats');
+      }
+    });
+  </script>
+</body>
+
+</html>
