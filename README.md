@@ -168,7 +168,7 @@ or run with your preferred local server.
 - Omnia Abdelhares
 - Clara
 - Rana
-- Zahra
+- Zahraa
 - Nour
 - Mario
 - noura
