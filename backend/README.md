@@ -1,73 +1,45 @@
-# Code to Career - Backend API
+# Code to Career Platform
 
-Backend API server for the Code to Career platform.
+A full-stack platform connecting students with companies.
+
+## Features
+- AI-powered career track quiz
+- Roadmap recommendation system
+- AI interview & evaluation chatbot
+- CV & Portfolio builder
+- Work Hub for students
+- Company hiring dashboard
+- Admin dashboard
+- Recommendation engine
+
+## Tech Stack
+- **Backend**: Node.js, Express, MongoDB, OpenAI API
+- **Frontend**: HTML, CSS, Vanilla JavaScript
 
 ## Setup
 
-1. **Install dependencies:**
-   ```bash
-   cd backend
-   npm install
-   ```
+### 1. Clone the repository
+git clone https://github.com/your-username/code-to-career.git
+cd code-to-career
 
-2. **Configure environment:**
-   - Edit `.env` file
-   - Add your MongoDB connection string
-   - Add your OpenAI API key (optional)
+### 2. Install backend dependencies
+cd backend
+npm install
 
-3. **Seed database:**
-   ```bash
-   npm run seed
-   ```
+### 3. Configure environment variables
+cp .env.example .env
+# Edit .env and fill in your values
 
-4. **Start server:**
-   ```bash
-   npm run dev   # Development with nodemon
-   npm start     # Production
-   ```
+### 4. Seed the database
+npm run seed
+node seeds/adminSeeder.js
 
-Server will run on: `http://localhost:5000`
+### 5. Start the backend
+npm run dev
 
-## API Endpoints
-
-### Authentication
-- `POST /api/auth/signup` - Create new account
-- `POST /api/auth/login` - User login
-- `POST /api/auth/logout` - User logout
-- `GET /api/auth/me` - Get current user
-
-### Quiz
-- `GET /api/quiz` - Get personalized quiz questions
-- `POST /api/quiz/submit` - Submit quiz answers
-- `GET /api/quiz/result` - Get quiz results
-
-### Tracks
-- `GET /api/tracks` - Get all career tracks
-- `GET /api/tracks/:id` - Get specific track
-- `GET /api/tracks/:id/courses` - Get track courses
-- `GET /api/tracks/lectures/:id` - Get lecture  content
-
-
-
-### Interview-Simulation
-- `POST /api/interview/start` - Start interview
-- `POST /api/interview/answer` -Submit answer
-- `GET /api/interview/result/:id` -Result
-
+### 6. Start the frontend
+cd ../frontend
+python3 -m http.server 3000
 
 ## Environment Variables
-
-```env
-MONGO_URI=mongodb://localhost:27017/code-to-career
-PORT=5000
-JWT_SECRET=your-jwt-secret
-OPENAI_API_KEY=your-openai-key
-```
-
-## Tech Stack
-
-- **Node.js** + **Express** - Server framework
-- **MongoDB** + **Mongoose** - Database
-- **JWT** - Authentication
-- **OpenAI GPT-4** - AI features
-- **bcryptjs** - Password hashing
+See `backend/.env.example` for required variables.
